@@ -24,6 +24,7 @@ SOCIAL_HOSTS = {'instagram': ('instagram.com',), 'linkedin': ('linkedin.com',),
                 'discord': ('discord.gg','discord.com'), 'tiktok': ('tiktok.com',),
                 'facebook': ('facebook.com',), 'youtube': ('youtube.com','youtu.be')}
 HUBS = ('linktr.ee', 'beacons.ai')
+DISCOVERY_KEYWORDS = re.compile(r'\b(?:events?|calendars?|news|newsletters?|announcements?|happenings?|workshops?|seminars?|talks?|lectures?|programs?|opportunities|resources?|activities|archives?|updates?|contact|about|connect|social)\b', re.I)
 
 
 def now():
@@ -289,7 +290,8 @@ def relevant_pages(html, url):
             continue
         same_site = other.hostname == parts.hostname and (not prefix or other.path.startswith(prefix))
         hub = any(host_matches(other.hostname or '', domain) for domain in HUBS)
-        if hub or (same_site and re.search(r'contact|about|event|calendar|connect|social|newsletter|announcement|archive', link['label'] + ' ' + other.path, re.I)):
+        words = re.sub(r'[-_/]', ' ', link['label'] + ' ' + other.path)
+        if hub or (same_site and DISCOVERY_KEYWORDS.search(words)):
             if not re.search(r'logout|signout|login|signup|register|wp-admin|\.pdf$', other.path,re.I):
                 result.append(link['url'])
     return list(dict.fromkeys(result))

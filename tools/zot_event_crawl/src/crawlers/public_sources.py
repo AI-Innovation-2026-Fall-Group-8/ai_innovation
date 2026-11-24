@@ -76,6 +76,12 @@ def source_kind(url, label=''):
         return 'newsletter_page'
     if re.search(r'calendar', words):
         return 'calendar_page'
+    if re.search(r'\b(?:events?|workshops?|seminars?|happenings?|lectures?|talks?)\b', re.sub(r'[-_/]', ' ', words)):
+        return 'event_page'
+    if re.search(r'\b(?:news|announcements?|updates?)\b', re.sub(r'[-_/]', ' ', words)):
+        return 'news_page'
+    if re.search(r'\b(?:resources?|opportunities|programs?|activities)\b', re.sub(r'[-_/]', ' ', words)):
+        return 'resource_page'
     return None
 
 
@@ -99,6 +105,11 @@ def published_sources(html, page_url):
             continue
         kind = link.get('kind') or source_kind(url, link['label'])
         if not kind:
+            continue
+        # Only follow keyword-only external links when they are a known archive,
+        # calendar provider or hub. A footer's unrelated corporate "News" is not
+        # evidence that its articles belong to this club.
+        if kind in ('event_page', 'news_page', 'resource_page') and urlsplit(url).hostname != urlsplit(page_url).hostname:
             continue
         targets = [(url, kind, None)]
         if kind == 'calendar_page':
