@@ -186,6 +186,7 @@ class PublicClient:
     def __init__(self, delay=2.0, timeout=20, max_bytes=30_000_000):
         self.delay, self.timeout, self.max_bytes = max(0, delay), timeout, max_bytes
         self.opener, self.robots, self.last = build_opener(NoRedirect()), {}, {}
+        self.host_delays = {}
 
     def _validate(self, url):
         parts = urlsplit(url)
@@ -198,7 +199,7 @@ class PublicClient:
     def _request(self, url):
         self._validate(url)
         host = urlsplit(url).netloc
-        wait = self.delay - (time.monotonic() - self.last.get(host, 0))
+        wait = self.host_delays.get(host, self.delay) - (time.monotonic() - self.last.get(host, 0))
         if wait > 0:
             time.sleep(wait)
         self.last[host] = time.monotonic()
@@ -223,7 +224,7 @@ class PublicClient:
                         self.robots[origin] = parser
                         crawl_delay = parser.crawl_delay(USER_AGENT) or parser.crawl_delay('*')
                         if crawl_delay:
-                            self.delay = max(self.delay, crawl_delay)
+                            self.host_delays[parts.netloc] = max(self.delay, crawl_delay)
                         break
                     except HTTPError as error:
                         if error.code in (301,302,303,307,308):

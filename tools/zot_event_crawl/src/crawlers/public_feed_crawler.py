@@ -13,7 +13,7 @@ from club_sources import ROOT, Document, PublicClient, digest, now, platform, re
 from club_event_crawler import raw_record, structured_events
 from public_sources import archive_links, calendar_feeds, public_url, published_sources, source_kind
 from public_feed_parser import DEFAULT_ZONE, aware, calendar_dependencies, calendar_events, newsletter_entries
-from html_event_extractor import html_blocks, visible_events
+from html_event_extractor import html_blocks, visible_events, reconcile_visible_schedules
 from crawl_cache import SnapshotClient
 
 PRIORITY = {'calendar_feed': 0, 'calendar_page': 1, 'event_page': 1,
@@ -59,6 +59,13 @@ def collect_public(client, clubs, output_dir, sources_output, window_start, wind
             raws[raw_indices[key]] = raw
     def add_events(extracted, evidence, club):
         for event in extracted:
+            raw = event.setdefault('raw_data', {})
+            raw['discovered_via_source'] = {'id':club['id'], 'name':club['name'], 'website':club['website']}
+            collected_from = raw.get('collected_from') or raw.get('source_url') or evidence['url']
+            host = (urlsplit(collected_from).hostname or '').removeprefix('www.')
+            owned = any(host == h or host.endswith('.' + h) for h in owned_hosts)
+            if event['source'] != 'club_calendar' and not raw.get('organizer_explicit') and not owned:
+                event.update(organizer_name=None, organizer_id=None, organizer_type='unknown', organizer_url=None)
             start = datetime.fromisoformat(event['start_datetime'])
             end = datetime.fromisoformat(event['end_datetime']) if event.get('end_datetime') else start
             if start >= high or end < low:
@@ -85,12 +92,14 @@ def collect_public(client, clubs, output_dir, sources_output, window_start, wind
                    'selected_sources': clubs, 'discovered_links': sources, 'pages': pages,
                    'newsletter_records': raws, 'events': events, 'review_candidates': candidates})
     for club in clubs:
+        owned_hosts = {(urlsplit(club['website']).hostname or '').removeprefix('www.')}
         queue, seen, queued, evidence_seen = [], set(), set(), set()
         attempts, count, serial, detail_count, normal_count = [], 0, 0, 0, 0
         depths = {}
         start_event_count = len(events)
         def enqueue(url, kind='website', found_on=None, label='', evidence=None):
             nonlocal serial
+            published_url = url
             url = public_url(url)
             if not url or platform(url):
                 return
@@ -99,6 +108,8 @@ def collect_public(client, clubs, output_dir, sources_output, window_start, wind
                       'link_label': label, 'discovered_at': now(), **(evidence or {})}
             depth = depths.get(found_on, -1) + 1 if found_on else 0
             source['depth'] = depth
+            if published_url != url:
+                source['published_url'] = published_url
             if depth > max_depth:
                 return
             key = (url, source['found_on'])
@@ -144,6 +155,8 @@ def collect_public(client, clubs, output_dir, sources_output, window_start, wind
             else:
                 normal_count += 1
             final = page['url']
+            if url == public_url(club['website']):
+                owned_hosts.add((urlsplit(final).hostname or '').removeprefix('www.'))
             if final != url and final in seen:
                 attempts.append({'url': url, 'final_url': final, 'kind': kind, 'status': 'duplicate_redirect'})
                 continue
@@ -198,6 +211,8 @@ def collect_public(client, clubs, output_dir, sources_output, window_start, wind
                 continue
             if 'html' not in content_type:
                 attempt['status'] = 'unsupported_content_type'
+                page_record.update(status='unsupported_content_type', text='',
+                                   processing_status='attachment_link_only')
                 continue
             newsletter = kind.startswith('newsletter')
             blocks = html_blocks(body, final)
@@ -206,7 +221,8 @@ def collect_public(client, clubs, output_dir, sources_output, window_start, wind
             extracted, review = structured_events(body, final, club)
             for event in extracted:
                 event['source'] = 'club_newsletter' if newsletter else 'club_website'
-                event['organizer_type'] = club.get('organizer_type', 'club')
+                if not event['raw_data'].get('organizer_explicit') or event.get('organizer_id') == club['id']:
+                    event['organizer_type'] = club.get('organizer_type', 'club')
             add_events(extracted, evidence, club)
             candidates.extend(review)
             visible, drafts = visible_events(body, final, club, 'event_page' if kind == 'event_detail' else kind, blocks)
@@ -243,6 +259,10 @@ def collect_public(client, clubs, output_dir, sources_output, window_start, wind
                 for target in relevant_pages(body, final):
                     inferred = source_kind(target) or ('calendar_page' if re.search(r'events?|calendar', urlsplit(target).path, re.I) else 'website')
                     enqueue(target, inferred, final)
+        reconciled, conflicts = reconcile_visible_schedules(events[start_event_count:],
+            [p for p in pages if p['club_id'] == club['id']])
+        events[start_event_count:] = reconciled
+        candidates.extend(conflicts)
         pending = [item[2] for item in sorted(queue) if item[2] not in seen]
         reports.append({'club_id': club['id'], 'club_name': club['name'], 'pages_attempted': count,
                         'discovery_pages_attempted': normal_count, 'event_detail_pages_attempted': detail_count,
@@ -266,6 +286,7 @@ def main():
     parser.add_argument('--timeout', type=float, default=12)
     parser.add_argument('--cache-dir', type=Path, help='HTTP snapshots; default OUTPUT_DIR/http_cache')
     parser.add_argument('--replay-cache', action='store_true', help='Reprocess saved snapshots without network requests')
+    parser.add_argument('--reuse-cache', action='store_true', help='Reuse saved responses and fetch only missing URLs; preserves original fetch dates')
     parser.add_argument('--from-date', type=date.fromisoformat, default=datetime.now(ZoneInfo(DEFAULT_ZONE)).date() - timedelta(days=7))
     parser.add_argument('--until-date', type=date.fromisoformat, help='Exclusive upper bound; default 180 days after --from-date')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'data/output/public_feeds')
@@ -286,7 +307,7 @@ def main():
             parser.error('Unknown club IDs: ' + ', '.join(sorted(missing)))
         clubs = [c for c in clubs if str(c['id']) in args.club_id]
     client = SnapshotClient(PublicClient(delay=args.delay, max_bytes=5_000_000, timeout=args.timeout),
-                            args.cache_dir or args.output_dir / 'http_cache', args.replay_cache)
+                            args.cache_dir or args.output_dir / 'http_cache', args.replay_cache, args.reuse_cache)
     events, raws, candidates = collect_public(client,
         clubs[:args.max_clubs], args.output_dir, args.sources_output, args.from_date, end,
         args.pages_per_club, args.max_events_per_feed, args.event_pages_per_club, args.max_depth)

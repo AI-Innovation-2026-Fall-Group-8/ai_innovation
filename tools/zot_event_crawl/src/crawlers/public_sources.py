@@ -1,7 +1,7 @@
 """Find published public calendar and newsletter links, retaining their evidence."""
 import base64
 import re
-from urllib.parse import parse_qs, quote, unquote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit, urlunsplit
 
 from club_sources import Document, clean_url, host_matches, now, platform
 
@@ -11,6 +11,11 @@ def public_url(value, base=''):
     if value.lower().startswith('webcal://'):
         value = 'https://' + value[9:]
     url = clean_url(value, base)
+    parts = urlsplit(url)
+    # The directory includes old HTTP links to UCI sites. Use their secure
+    # origin from the start, evaluating that origin's own robots policy.
+    if parts.scheme == 'http' and host_matches(parts.hostname or '', 'uci.edu'):
+        url = urlunsplit(('https', parts.netloc, parts.path, parts.query, parts.fragment))
     # Do not collect secret calendar addresses, even if someone published one.
     if re.search(r'/private(?:-[^/]+)?/', url, re.I):
         return ''

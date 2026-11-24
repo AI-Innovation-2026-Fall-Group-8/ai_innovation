@@ -104,18 +104,24 @@ def structured_events(html, page_url, club):
                 image=image.get('url','')
             image=clean_url(image,page_url) if isinstance(image,str) and image else None
             timestamp=now()
+            organizer=original.get('organizer', {})
+            if isinstance(organizer,list):
+                organizer=organizer[0] if organizer else {}
+            explicit_organizer=text_value(organizer)
+            organizer_name=explicit_organizer or club['name']
+            organizer_url=clean_url(organizer.get('url',''),page_url) if isinstance(organizer,dict) and organizer.get('url') else club['website'] if not explicit_organizer else None
             record={
                 'id':digest(club['id']+'|'+url+'|'+title+'|'+start), 'source':'club_website',
                 'source_url':url, 'title':title,'description':text_value(original.get('description','')),
                 'start_datetime':start,'end_datetime':end,'timezone':zone,'all_day':all_day,
                 'location':location_text,'location_type':'virtual' if isinstance(location,dict) and location.get('@type')=='VirtualLocation' else 'physical' if location_text else 'tbd',
-                'organizer_name':club['name'],'organizer_id':club['id'],'organizer_type':'club','organizer_url':club['website'],
+                'organizer_name':organizer_name,'organizer_id':club['id'] if not explicit_organizer or explicit_organizer.casefold()==club['name'].casefold() else None,'organizer_type':'club' if not explicit_organizer else 'organization','organizer_url':organizer_url,
                 'categories':[text_value(original.get('eventType'))] if original.get('eventType') else [],
                 'tags':[text_value(tag).strip() for tag in keywords if text_value(tag).strip()] if isinstance(keywords,list) else [],
                 'audience':'students','image_url':image,'flyer_url':image,
                 'rsvp_required':None,'rsvp_url':clean_url(offer.get('url',''),page_url) if isinstance(offer,dict) and offer.get('url') else url,
                 'rsvp_deadline':None,'cost':cost,'first_seen':timestamp,'last_updated':timestamp,
-                'raw_data':{'extraction':'schema.org/Event','collected_from':page_url,'event':original}}
+                'raw_data':{'extraction':'schema.org/Event','collected_from':page_url,'organizer_explicit':bool(explicit_organizer),'event':original}}
             events.append(record)
     return events,candidates
 
