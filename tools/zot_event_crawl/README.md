@@ -8,6 +8,10 @@ The new default workflow uses Python 3.9+ standard libraries only. The original
 experimental API/pipeline scripts remain available and retain their own optional
 third-party dependencies.
 
+**Broader crawl and analysis:** see [EXPANDED_CRAWL.md](EXPANDED_CRAWL.md) for the
+40-source selection, combined dataset, visible-HTML event dates, saved snapshots,
+offline replay, analysis dashboard and updated website import command.
+
 **Public calendars and newsletter archives:** see [PUBLIC_FEEDS.md](PUBLIC_FEEDS.md)
 for the reusable `--collect-public-feeds` tool, optional calendar dependencies,
 exact saved paths, sample results and the website import command.
