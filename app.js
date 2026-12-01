@@ -356,7 +356,7 @@ function normalizeFeed(rows) {
     const topics = uniqueLabels(Array.isArray(row.tags) ? row.tags : []);
     const displayTags = uniqueLabels([...sourceCategories, ...topics]);
     return {
-      id: `${source}:${row.id}`, title: row.title,
+      id: `${source}:${row.id}`, identity: JSON.stringify([source, String(row.id)]), title: row.title,
       description: typeof row.description === 'string' ? row.description : '',
       start: row.start_datetime || null, end: row.end_datetime || null,
       categories: ['Events', ...sourceCategories], sourceCategories,
@@ -367,8 +367,8 @@ function normalizeFeed(rows) {
       lastUpdated: typeof row.last_updated === 'string' ? row.last_updated : '', isEvent: true
     };
   }).filter(item => {
-    if (seen.has(item.id)) return false;
-    seen.add(item.id);
+    if (seen.has(item.identity)) return false;
+    seen.add(item.identity);
     return true;
   });
 }

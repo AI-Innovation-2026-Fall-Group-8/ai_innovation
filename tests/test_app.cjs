@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const code = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const calendarCode = fs.readFileSync(path.join(root, 'calendar.js'), 'utf8');
 const feed = JSON.parse(fs.readFileSync(path.join(root, 'data/output/unified_events.json'), 'utf8'));
 
 async function createApp(fetcher, protocol = 'http:') {
@@ -14,6 +15,7 @@ async function createApp(fetcher, protocol = 'http:') {
   class FixedDate extends Date { static now() { return Date.parse('2026-11-16T20:00:00Z'); } }
   const context = vm.createContext({document: {getElementById: get}, location: {protocol}, fetch: fetcher,
     Date: FixedDate, URL, Intl, AbortController, setTimeout, clearTimeout, console});
+  vm.runInContext(calendarCode, context);
   vm.runInContext(code, context);
   await new Promise(resolve => setImmediate(resolve));
   return {nodes, run: code => vm.runInContext(code, context)};
@@ -176,6 +178,38 @@ async function run() {
   assert.match(malformed.nodes.feedErrorMessage.textContent, /Invalid JSON/);
   const local = await createApp(async () => {throw new Error('Failed to fetch');}, 'file:');
   assert.match(local.nodes.feedErrorMessage.textContent, /web server/);
+
+  const calendar = await createApp(response([
+    {id:'a',source:'zotspot',title:'Research workshop',categories:['Workshop'],tags:['Research'],start_datetime:'2026-11-17T18:00:00-08:00',end_datetime:'2026-11-17T19:00:00-08:00'},
+    {id:'a',source:'zotspot',title:'Duplicate',categories:['Workshop'],start_datetime:'2026-11-17T18:00:00-08:00'},
+    {id:'a',source:'club_website',title:'Another source',categories:['Workshop'],start_datetime:'2026-11-17T18:30:00-08:00',end_datetime:'2026-11-17T20:00:00-08:00'},
+    {id:'past',source:'zotspot',title:'Old workshop',categories:['Workshop'],start_datetime:'2026-11-15T10:00:00-08:00'},
+    {id:'unknown',source:'zotspot',title:'Unconfirmed',tags:['Research']},
+    {id:'span',source:'zotspot',title:'Multi-day',categories:['Workshop'],start_datetime:'2026-11-16T22:00:00-08:00',end_datetime:'2026-11-18T00:00:00-08:00'},
+    {id:'day',source:'zotspot',title:'All day',tags:['Research'],all_day:true,start_datetime:'2026-11-19T00:00:00-08:00',end_datetime:'2026-11-19T23:59:59-08:00'},
+    {id:'point',source:'zotspot',title:'No end',categories:['Workshop'],start_datetime:'2026-11-17T20:00:00-08:00'}
+  ]));
+  assert.equal(calendar.run('MyCalendar.fields(UCI_EVENTS).map(([k])=>k).join(",")'), 'research,workshop', 'fields use real categories/tags, not the synthetic Events group');
+  calendar.run('var selectedPlan = MyCalendar.plan(UCI_EVENTS, new Set(["wOrKsHoP"]));');
+  assert.equal(calendar.run('selectedPlan.scheduled.length'), 4, 'exclude past and same-source duplicate; keep separate sources');
+  assert.equal(calendar.run('MyCalendar.plan(UCI_EVENTS, new Set()).scheduled.length'), 0);
+  assert.equal(calendar.run('MyCalendar.plan(UCI_EVENTS, new Set(["work"])).scheduled.length'), 0, 'match exact fields, not substrings');
+  assert.equal(calendar.run('MyCalendar.plan(UCI_EVENTS, new Set(["workshop","research"]), true).scheduled.length'), 1);
+  assert.equal(calendar.run('MyCalendar.plan(UCI_EVENTS, new Set(["research"])).undated[0].title'), 'Unconfirmed');
+  assert.equal(calendar.run('MyCalendar.monthDays(selectedPlan.scheduled,"2026-11").get("2026-11-18").length'), 0, 'midnight end does not occupy the following day');
+  assert.equal(calendar.run('MyCalendar.eventDays(UCI_EVENTS.find(e=>e.title==="Multi-day"),"2026-11-01","2026-11-30").join(",")'), '2026-11-16,2026-11-17');
+  assert.equal(calendar.run('MyCalendar.eventDays(UCI_EVENTS.find(e=>e.title==="All day"),"2026-11-01","2026-11-30").join(",")'), '2026-11-19');
+  assert.equal(calendar.run('MyCalendar.eventDays(UCI_EVENTS.find(e=>e.title==="No end"),"2026-11-01","2026-11-30").join(",")'), '2026-11-17');
+  assert.equal(calendar.run('selectedPlan.conflicts.length'), 4, 'the multi-day event overlaps all three single-day events');
+  assert.equal(calendar.run('MyCalendar.plan(UCI_EVENTS.filter(e=>e.title!=="Multi-day"), new Set(["workshop"])).conflicts.length'), 1, 'adjacent meetings and point at their end do not overlap');
+  assert.equal(calendar.run('MyCalendar.key("2026-11-17T01:00:00Z")'), '2026-11-16');
+  assert.equal(calendar.run('MyCalendar.eventDays({start:"2027-03-13T23:00:00-08:00",end:"2027-03-15T00:00:00-07:00"},"2027-03-01","2027-03-31").join(",")'), '2027-03-13,2027-03-14', 'spring DST spans calendar days');
+  assert.equal(calendar.run('MyCalendar.eventDays({start:"2026-10-31T23:00:00-07:00",end:"2026-11-02T00:00:00-08:00"},"2026-10-01","2026-11-30").join(",")'), '2026-10-31,2026-11-01', 'fall DST spans calendar days');
+  assert.equal(calendar.run('MyCalendar.monthDays([{start:"2026-11-15T00:00:00-08:00",end:"2026-11-18T23:00:00-08:00"}],"2026-11").get("2026-11-15").length'), 0, 'ongoing spans are clipped to today');
+  const pairIds = await createApp(response([
+    {id:'c',source:'a:b',title:'One'}, {id:'b:c',source:'a',title:'Two'}
+  ]));
+  assert.equal(pairIds.run('UCI_EVENTS.length'),2, 'dedupe by source/id pair even when either contains a colon');
   return 'Passed: tag-only search, visible active filters, all 27 categories, date windows/ranges, time-of-day filters, chronological ordering, Pacific date headings, original category badges, topic tags, category filtering and counts, all-day display, real feed loading, ongoing/past/undated filters, search, empty states, optional demos, safe rendering, bad dates, malformed JSON, HTTP errors, retry and file startup guidance.';
 }
 module.exports = run;
