@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-11-24T07:58:18.246893+00:00",
+  "as_of": "2026-11-23T00:00:00-08:00",
+  "dataset_bytes": 3572157,
+  "coverage": {
+    "selected_sources": 40,
+    "processed_sources": 40,
+    "source_types": {
+      "club": 29,
+      "university": 11
+    },
+    "fetch_attempts": 221,
+    "saved_page_records": 218,
+    "unique_page_urls": 218,
+    "cache_served_page_records": 218,
+    "readable_html_pages": 178,
+    "unique_readable_bodies": 172,
+    "text_characters": 465151,
+    "approximate_words": 72710,
+    "text_blocks": 5344,
+    "discovered_link_records": 1337,
+    "unique_discovered_links": 474,
+    "newsletter_issues": 3,
+    "newsletter_archive_indexes": 1,
+    "event_link_targets": 149,
+    "offline_replay": true
+  },
+  "fetch_statuses": {
+    "robots_blocked": 23,
+    "ok": 182,
+    "subscription_only": 2,
+    "unsupported_content_type": 4,
+    "duplicate_redirect": 3,
+    "challenge_required": 5,
+    "http_error": 1,
+    "error": 1
+  },
+  "readable_page_kinds": {
+    "website": 72,
+    "event_page": 45,
+    "calendar_page": 6,
+    "event_detail": 20,
+    "newsletter_archive": 1,
+    "newsletter_issue": 3,
+    "resource_page": 20,
+    "news_page": 11
+  },
+  "event_summary": {
+    "raw_eligible_records": 5,
+    "unique_eligible_events": 5,
+    "past_events": 4,
+    "upcoming_or_ongoing_events": 1,
+    "extraction_methods": {
+      "visible_html": 5
+    },
+    "cross_source_duplicates_removed": 0
+  },
+  "review_summary": {
+    "event_year_missing": 64,
+    "event_title_or_clock_missing": 22,
+    "possible_schedule_conflict_between_pages": 1,
+    "multiple_event_dates_in_block": 5,
+    "non_pacific_clock_requires_review": 2
+  },
+  "review_candidate_count": 94,
+  "quality_flags": [
+    {
+      "id": "f4fdbc5edf57b4055ea5",
+      "source": "club_website",
+      "flag": "location_not_provided"
+    },
+    {
+      "id": "6949cee72cc117a8bd3b",
+      "source": "club_website",
+      "flag": "end_time_not_provided"
+    },
+    {
+      "id": "6949cee72cc117a8bd3b",
+      "source": "club_website",
+      "flag": "organizer_not_provided_by_linked_page"
+    },
+    {
+      "id": "2c667eef871f52505a2f",
+      "source": "club_website",
+      "flag": "end_time_not_provided"
+    },
+    {
+      "id": "2c667eef871f52505a2f",
+      "source": "club_website",
+      "flag": "organizer_not_provided_by_linked_page"
+    }
+  ],
+  "published_contact_link_counts": {
+    "instagram": 21,
+    "discord": 9,
+    "linkedin": 8,
+    "email": 46,
+    "facebook": 19,
+    "tiktok": 2,
+    "youtube": 3
+  },
+  "limits": [
+    "Coverage is bounded to selected sources, request budgets and the saved date window.",
+    "Robots blocks, login/signup pages and missing years are not successful event collection.",
+    "News, resources and contact links are saved information, not automatically campus events.",
+    "Past/future classification uses the stated Pacific-time reference, not publication dates."
+  ],
+  "sources_with_readable_pages": 35,
+  "pending_urls": 188
+}

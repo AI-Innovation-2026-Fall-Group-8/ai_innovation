@@ -50,6 +50,8 @@ def collect_site(client, club, low, high, page_budget):
             continue
         drafts += len(review)
         accepted = [event for event in parsed if eligible_event(event, low, high)]
+        for event in accepted:
+            event['raw_data']['discovered_through_organization'] = club['id']
         outside_window += len(parsed) - len(accepted)
         attempt['eligible_events'] = len(accepted)
         events.extend(accepted)
@@ -92,7 +94,7 @@ def run(client, clubs, output, low, high, pages_per_site, workers):
                   'input_organizations': len(clubs), 'organizations_checked': len(records),
                   'homepage_statuses': dict(Counter(record['homepage_status'] for record in records)),
                   'page_statuses': dict(Counter(page['status'] for record in records for page in record['pages'])),
-                  'organizations_with_events': len({event['organizer_id'] for event in current}),
+                  'organizations_with_events': sum(bool(record['listed_events']) for record in records),
                   'duplicates_removed': len(events) - len(current), 'events': len(current),
                   'extraction_methods': dict(Counter(event['raw_data']['extraction'] for event in current)),
                   'records': sorted(records, key=lambda record: record['id'])}

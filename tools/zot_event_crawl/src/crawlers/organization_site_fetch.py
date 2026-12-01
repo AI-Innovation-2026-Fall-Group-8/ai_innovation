@@ -1,12 +1,14 @@
 """Concurrent public fetches, serialized per host and cached per crawl."""
 from collections import defaultdict
 import json
+from os import getpid
 from pathlib import Path
 from threading import Lock
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 from club_sources import PublicClient, USER_AGENT, digest, host_matches, now, platform
+from crawl_cache import SnapshotClient
 
 
 ZOTSPOT = 'zotspot.uci.edu'
@@ -57,8 +59,8 @@ class CrawlClient(PublicClient):
                 result = {'requested_url': url, 'url': url, 'status': 'social_profile', 'fetched_at': now(),
                           'text': '', 'content_type': ''}
             else:
-                result = super().fetch(url)
-            temporary = path.with_suffix('.tmp')
+                result = SnapshotClient.text_only(super().fetch(url))
+            temporary = path.with_suffix(f'.{getpid()}.tmp')
             temporary.write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
             temporary.replace(path)
             return result

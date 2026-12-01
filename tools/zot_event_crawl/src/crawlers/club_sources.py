@@ -24,6 +24,7 @@ SOCIAL_HOSTS = {'instagram': ('instagram.com',), 'linkedin': ('linkedin.com',),
                 'discord': ('discord.gg','discord.com'), 'tiktok': ('tiktok.com',),
                 'facebook': ('facebook.com',), 'youtube': ('youtube.com','youtu.be')}
 HUBS = ('linktr.ee', 'beacons.ai')
+DISCOVERY_KEYWORDS = re.compile(r'\b(?:events?|calendars?|news|newsletters?|announcements?|happenings?|workshops?|seminars?|talks?|lectures?|programs?|opportunities|resources?|activities|archives?|updates?|contact|about|connect|social)\b', re.I)
 
 
 def now():
@@ -185,7 +186,7 @@ class PublicClient:
     def __init__(self, delay=2.0, timeout=20, max_bytes=30_000_000):
         self.delay, self.timeout, self.max_bytes = max(0, delay), timeout, max_bytes
         self.opener, self.robots, self.last = build_opener(NoRedirect()), {}, {}
-        self.crawl_delays = {}
+        self.host_delays = {}
 
     def _validate(self, url):
         parts = urlsplit(url)
@@ -198,8 +199,7 @@ class PublicClient:
     def _request(self, url):
         self._validate(url)
         host = urlsplit(url).hostname
-        delay = max(self.delay, self.crawl_delays.get(host, 0))
-        wait = delay - (time.monotonic() - self.last.get(host, 0))
+        wait = self.host_delays.get(host, self.delay) - (time.monotonic() - self.last.get(host, 0))
         if wait > 0:
             time.sleep(wait)
         self.last[host] = time.monotonic()
@@ -224,7 +224,7 @@ class PublicClient:
                         self.robots[origin] = parser
                         crawl_delay = parser.crawl_delay(USER_AGENT) or parser.crawl_delay('*')
                         if crawl_delay:
-                            self.crawl_delays[parts.hostname] = max(crawl_delay, self.crawl_delays.get(parts.hostname, 0))
+                            self.host_delays[parts.hostname] = max(crawl_delay, self.host_delays.get(parts.hostname, self.delay))
                         break
                     except HTTPError as error:
                         if error.code in (301,302,303,307,308):
@@ -294,7 +294,8 @@ def relevant_pages(html, url):
             continue
         same_site = other.hostname == parts.hostname and (not prefix or other.path.startswith(prefix))
         hub = any(host_matches(other.hostname or '', domain) for domain in HUBS)
-        if hub or (same_site and re.search(r'contact|about|event|calendar|connect|social|newsletter|announcement|archive', link['label'] + ' ' + other.path, re.I)):
+        words = re.sub(r'[-_/]', ' ', link['label'] + ' ' + other.path)
+        if hub or (same_site and DISCOVERY_KEYWORDS.search(words)):
             if not re.search(r'logout|signout|login|signup|register|wp-admin|\.pdf$', other.path,re.I):
                 result.append(link['url'])
     return list(dict.fromkeys(result))

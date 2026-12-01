@@ -1,5 +1,10 @@
 # Public calendars and newsletter archives
 
+For the newer 40-source crawl, visible-HTML date extraction, response replay,
+larger dataset and analysis report, see [Expanded crawl](EXPANDED_CRAWL.md).
+The sample results at the end of this document describe the earlier three-source
+experiment; they are preserved separately from the expanded results.
+
 Repository: https://github.com/AI-Innovation-2026-Fall-Group-8/ai_innovation
 
 Branch: `feature/public-calendars-newsletters`, based on `origin/main` at
@@ -44,7 +49,7 @@ Input is a JSON array containing `id`, `name`, `website`, optional
 `organizer_type` (`club` by default), and optional `public_sources`. Each source
 has `url`, `kind`, `found_on`, `link_label`, and optional evidence. Kinds include
 `calendar_feed`, `calendar_page`, `newsletter_archive`, `newsletter_feed`,
-`newsletter_issue`, and `newsletter_page`.
+`newsletter_issue`, `newsletter_page`, `event_page`, `news_page`, and `resource_page`.
 
 The crawler recognizes anchors, Google Calendar iframe embeds, `webcal://`
 links, and newsletter RSS/Atom alternate links. Published Google calendar IDs
@@ -93,8 +98,11 @@ it produces a review record. Source categories/tags are retained.
 
 Newsletter publication dates stay metadata. “Next Friday,” missing years,
 unstructured announcements and ordinary article timestamps never become event
-dates automatically. Explicit schema.org Event JSON-LD can produce dated events;
-other issues retain a raw-record ID for later extraction/review. Public event/RSVP
+dates automatically. Explicit schema.org Event JSON-LD and conservative visible
+HTML announcements with a title, date/year and clock can produce dated events.
+An explicit calendar month/year can resolve nearby short cards. Evidence blocks
+and timezone assumptions are retained; missing years or conflicting schedules
+stay in review. Other issues retain a raw-record ID for later extraction/review. Public event/RSVP
 links are saved and followed within budget. Signup forms, generic blog/comment
 feeds, unsubscribe actions and unsupported PDFs/images are not collected as issues.
 
@@ -134,7 +142,8 @@ interpretation of unstructured newsletter text.
 node tests/test_app.cjs
 ```
 
-43 crawler/import tests, 13 website exporter tests, and the JavaScript suite
+The earlier feature had 43 crawler/import tests; the expanded tools have 62.
+The 13 website exporter tests and the JavaScript suite also
 passed, including calendar/newsletter source labels, tag/search/date filtering,
 recurrence exceptions, daylight saving changes, stable occurrence IDs, signup
 classification and duplicate handling. Calendar tests explicitly skip when the

@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 from club_event_crawler import structured_events
 from club_sources import Document, clean_url, digest, now
+from html_event_extractor import visible_events
 from organization_site_fetch import ZOTSPOT, hostname, social_platform
 from public_feed_parser import DEFAULT_ZONE, calendar_events
 from public_sources import public_url, published_sources
@@ -278,14 +279,25 @@ def extract_page(page, club, low, high):
     doc = Document(text)
     structured, review = structured_events(text, url, club)
     for event in structured:
-        event['organizer_type'] = club['organizer_type']
+        if event.get('organizer_id') == club['id']:
+            event['organizer_type'] = club['organizer_type']
     parsed = (structured + list(calendar_markup(doc, url, club))
               + list(semantic_markup(doc, url, club)))
     if hostname(url) == ZOTSPOT:
         parsed.extend(zotspot_markup(doc, url, club))
     if hostname(url) == 'engage.alumni.uci.edu':
         parsed.extend(alumni_markup(doc, url, club))
-    return [event for event in parsed if event], event_targets(text, doc, url, club['website']), review
+    parsed = [event for event in parsed if event]
+    sections = urlsplit(url).path.strip('/').lower().split('/')
+    if not parsed and hostname(url) != ZOTSPOT and any(part in ('event', 'events', 'event-details') for part in sections[:-1]):
+        inferred, candidates = visible_events(text, url, club)
+        for event in inferred:
+            event['source_url'] = url
+        # Publish only a detail page with one unambiguous event schedule.
+        if len(inferred) == 1:
+            parsed.extend(inferred)
+        review.extend(candidates)
+    return parsed, event_targets(text, doc, url, club['website']), review
 
 
 def eligible_event(event, low, high):

@@ -21,6 +21,10 @@ Code and all crawler data: `tools/zot_event_crawl/`.
 Read `tools/zot_event_crawl/README.md` for discovery, event collection and publishing.
 Read `tools/zot_event_crawl/PUBLIC_FEEDS.md` for public calendar/newsletter
 collection, saved issue text, review candidates and website import commands.
+Read `tools/zot_event_crawl/EXPANDED_CRAWL.md` for the newer 40-source run,
+3.57 MB combined dataset and analysis tools. Open its saved `analysis.html`
+from `tools/zot_event_crawl/data/output/expanded_public/` to inspect results.
+The website feed now contains 300 events (295 original plus five additions).
 
 Main result files:
 
@@ -29,15 +33,16 @@ Main result files:
 - Parsed events: `tools/zot_event_crawl/data/output/club_events.json`
 - Crawl report: `tools/zot_event_crawl/data/output/club_event_crawl_report.json`
 
-The bounded live test discovered 1,000 directory groups but enriched only three;
+The initial bounded live test discovered 1,000 directory groups but enriched only three;
 997 remain unprocessed. It saved website text and contact links. Social requests
 were blocked, and no additional structured events were found in the sample.
 The parsed events file is therefore empty; raw text is available for later parsing.
 
 ## Local Git
 
-Public calendar/newsletter branch: `feature/public-calendars-newsletters`,
-based on the newer `origin/main`, including your team's resource page updates.
+Current branch: `feature/broader-event-discovery`, based on
+`feature/public-calendars-newsletters`, which includes your team's newer
+resource page updates. This new branch has local commits ready for manual push.
 
 ```sh
 git status
