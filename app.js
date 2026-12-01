@@ -30,15 +30,16 @@ const tagSearch = document.getElementById('tagSearch');
 const dateFrom = document.getElementById('dateFrom');
 const dateTo = document.getElementById('dateTo');
 const timeOfDay = document.getElementById('timeOfDay');
-[tagSearch, timeOfDay].forEach(control => control.addEventListener('input', render));
+tagSearch.addEventListener('input', () => { exactTag = ''; render(); });
+timeOfDay.addEventListener('input', render);
 [dateFrom, dateTo].forEach(control => control.addEventListener('input', () => {
   eventPeriod.value = 'all';
   render();
 }));
 timeOfDay.addEventListener('change', render);
 showDemos.addEventListener('change', () => {
+  activeCategories.clear();
   if (!showDemos.checked) {
-    activeCategories.clear();
     activeCategories.add('Events');
   }
   render();
@@ -53,13 +54,6 @@ function uiNode(tag, text, className) {
   return node;
 }
 
-function safeHttpContact(value) {
-  try {
-    const url = new URL(value);
-    return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
-  } catch { return ''; }
-}
-
 function safeContact(value) {
   return isEmail(value) ? `mailto:${value}` : safeHttpContact(value);
 }
@@ -68,16 +62,6 @@ function eventDate(value, dateOnly = false) {
   return new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Los_Angeles', dateStyle: 'medium', ...(dateOnly ? {} : {timeStyle: 'short'})
   }).format(new Date(value));
-}
-
-function uniqueLabels(values) {
-  const seen = new Set();
-  return values.filter(value => typeof value === 'string').map(value => value.trim()).filter(value => {
-    const key = value.toLowerCase();
-    if (!value || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
 }
 
 function updateEventCategoryFilter() {
@@ -102,7 +86,7 @@ function updateEventCategoryFilter() {
 function updateActiveFilters() {
   const filters = [];
   if (searchText.trim()) filters.push(`Search: “${searchText.trim()}”`);
-  if (tagSearch.value.trim()) filters.push(`Tag: “${tagSearch.value.trim()}”`);
+  if (tagSearch.value.trim()) filters.push(`Tag: “${tagSearch.value.trim()}”${exactTag ? ' (exact)' : ''}`);
   if (eventCategoryFilter.value) filters.push(`Category: ${eventCategoryFilter.value}`);
   const periods = {upcoming: 'Upcoming & ongoing', today: 'Today', tomorrow: 'Tomorrow', next7: 'Next 7 days', past: 'Past events', undated: 'Dates unconfirmed'};
   if (periods[eventPeriod.value]) filters.push(`Dates: ${periods[eventPeriod.value]}`);
@@ -171,13 +155,30 @@ function dayHeading(item) {
 }
 
 function updateTagSuggestions() {
-  const tags = uniqueLabels(UCI_EVENTS.flatMap(item => item.tags)).sort((a, b) => a.localeCompare(b));
+  const fields = [...countEventFields(UCI_EVENTS)].sort((a, b) => a[1].label.localeCompare(b[1].label));
+  const available = countEventFields(getFilteredListings(false, true).filter(item => item.isEvent));
+  const query = tagSearch.value.trim().toLowerCase();
   const suggestions = document.getElementById('tagSuggestions');
+  const choices = document.getElementById('eventTagChoices');
   suggestions.replaceChildren();
-  tags.forEach(tag => {
+  choices.replaceChildren();
+  fields.forEach(([key, field]) => {
+    const count = available.get(key)?.total || 0;
     const option = uiNode('option');
-    option.value = tag;
+    option.value = field.label;
+    option.setAttribute('label', `${field.label} (${count})`);
     suggestions.append(option);
+    if (!field.label.toLowerCase().includes(query)) return;
+    const button = uiNode('button', `${field.label} (${count})`, 'event-tag-choice');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(exactTag === key));
+    button.addEventListener('click', () => {
+      exactTag = exactTag === key ? '' : key;
+      tagSearch.value = exactTag ? field.label : '';
+      render();
+      tagSearch.focus();
+    });
+    choices.append(button);
   });
 }
 
@@ -185,6 +186,7 @@ function isPastEvent(item) {
   return Boolean(item.start && new Date(item.end || item.start).getTime() < Date.now());
 }
 let searchText = "";
+let exactTag = '';
 
 const searchInput = document.getElementById('searchInput');
 const categoryFilters = document.getElementById('categoryFilters');
@@ -197,7 +199,7 @@ function isEmail(str) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str);
 }
 
-function getFilteredListings(ignoreEventCategory = false) {
+function getFilteredListings(ignoreEventCategory = false, ignoreTag = false) {
   return LISTINGS.filter(item => {
     const text = [item.title, item.description, item.organizer, item.location, ...(item.tags || [])].join(' ').toLowerCase();
     const matchesSearch = text.includes(searchText.toLowerCase());
@@ -205,7 +207,7 @@ function getFilteredListings(ignoreEventCategory = false) {
       item.categories.some(cat => activeCategories.has(cat));
     const matchesPeriod = matchesTimeFilters(item);
     const query = tagSearch.value.trim().toLowerCase();
-    const matchesTag = !query || (item.tags || item.categories).some(tag => tag.toLowerCase().includes(query));
+    const matchesTag = ignoreTag || !query || (item.tags || item.categories).some(tag => exactTag ? tag.toLowerCase() === exactTag : tag.toLowerCase().includes(query));
     const matchesEventCategory = ignoreEventCategory || !eventCategoryFilter.value ||
       (item.isEvent && item.sourceCategories.includes(eventCategoryFilter.value));
     return matchesSearch && matchesCategory && matchesPeriod && matchesEventCategory && matchesTag;
@@ -278,7 +280,6 @@ function renderCards(listings) {
 }
 
 function render() {
-  MyCalendar.update(UCI_EVENTS, feedState, document.getElementById('feedErrorMessage').textContent);
   if (feedState !== 'ready') {
     cardGrid.hidden = true;
     emptyState.hidden = true;
@@ -297,6 +298,7 @@ function render() {
   updateFilterButtonStates();
   LISTINGS = showDemos.checked ? [...UCI_EVENTS, ...DEMO_LISTINGS] : UCI_EVENTS;
   updateEventCategoryFilter();
+  updateTagSuggestions();
   const filtered = getFilteredListings();
   renderCards(filtered);
 }
@@ -330,7 +332,7 @@ function updateFilterButtonStates() {
   const buttons = categoryFilters.querySelectorAll('.filter-btn');
   buttons.forEach(btn => {
     const cat = btn.dataset.category;
-    btn.hidden = !['All', 'Events'].includes(cat) && !showDemos.checked;
+    btn.hidden = ['All', 'Events'].includes(cat) || !showDemos.checked;
     if (cat === 'All') {
       btn.classList.toggle('active', activeCategories.size === 0);
       btn.setAttribute('aria-pressed', String(activeCategories.size === 0));
@@ -348,6 +350,7 @@ function clearFilters() {
   eventPeriod.value = 'all';
   eventCategoryFilter.value = '';
   tagSearch.value = '';
+  exactTag = '';
   dateFrom.value = '';
   dateTo.value = '';
   timeOfDay.value = '';
@@ -358,75 +361,25 @@ function clearFilters() {
 clearFiltersBtn.addEventListener('click', clearFilters);
 document.getElementById('resetFiltersBtn').addEventListener('click', clearFilters);
 
-function normalizeFeed(rows) {
-  if (!Array.isArray(rows)) throw new Error('The event feed must contain a JSON array.');
-  const seen = new Set();
-  return rows.map(row => {
-    if (!row || typeof row !== 'object' || !row.id || typeof row.title !== 'string' || !row.title.trim()) {
-      throw new Error('An event is missing its id or title.');
-    }
-    for (const field of ['start_datetime', 'end_datetime']) {
-      const value = row[field];
-      if (value != null && (typeof value !== 'string' || !/(Z|[+-]\d{2}:\d{2})$/.test(value) || !Number.isFinite(Date.parse(value)))) {
-        throw new Error('Event dates need timezone offsets. Run scripts/sync_events.py to export the crawler JSON.');
-      }
-    }
-    if (row.end_datetime && (!row.start_datetime || Date.parse(row.end_datetime) < Date.parse(row.start_datetime))) {
-      throw new Error('An event has an invalid date range.');
-    }
-    const source = typeof row.source === 'string' ? row.source : 'unknown';
-    const sourceCategories = uniqueLabels(Array.isArray(row.categories) ? row.categories : []);
-    const topics = uniqueLabels(Array.isArray(row.tags) ? row.tags : []);
-    const displayTags = uniqueLabels([...sourceCategories, ...topics]);
-    return {
-      id: `${source}:${row.id}`, identity: JSON.stringify([source, String(row.id)]), title: row.title,
-      description: typeof row.description === 'string' ? row.description : '',
-      start: row.start_datetime || null, end: row.end_datetime || null,
-      categories: ['Events', ...sourceCategories], sourceCategories,
-      displayTags: displayTags.length ? displayTags : ['Event'], tags: displayTags, allDay: row.all_day === true,
-      location: row.location || 'Location not provided', organizer: row.organizer_name || 'Organizer not provided',
-      contact: safeHttpContact(row.rsvp_url || '') || safeHttpContact(row.source_url || ''),
-      source: new Map([['zotspot', 'ZotSpot'], ['club_calendar', 'Public calendar'], ['club_newsletter', 'Club newsletter'], ['club_website', 'Club website']]).get(source) || source, cost: row.cost || '',
-      lastUpdated: typeof row.last_updated === 'string' ? row.last_updated : '', isEvent: true
-    };
-  }).filter(item => {
-    if (seen.has(item.identity)) return false;
-    seen.add(item.identity);
-    return true;
-  });
-}
-
 async function loadEvents() {
   feedState = 'loading';
   document.getElementById('feedError').hidden = true;
   document.getElementById('snapshotNote').textContent = '';
   render();
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
-    const response = await fetch('./data/output/unified_events.json', {cache: 'no-cache', signal: controller.signal});
-    if (!response.ok) throw new Error(`The event file could not be loaded (HTTP ${response.status}).`);
-    UCI_EVENTS = normalizeFeed(await response.json());
-    updateTagSuggestions();
+    UCI_EVENTS = await fetchEventFeed();
     feedState = 'ready';
-    const dates = UCI_EVENTS.map(item => item.lastUpdated.slice(0, 10)).filter(value => /^\d{4}-\d{2}-\d{2}$/.test(value)).sort();
-    const updated = dates.length ? ` Latest record update: ${dates[dates.length - 1]}.` : '';
-    document.getElementById('snapshotNote').textContent =
-      `${UCI_EVENTS.length} events loaded from the saved event feed.${updated} Times shown in Pacific Time. Refreshing the page reads the latest published JSON; check the official source for current details.`;
+    document.getElementById('snapshotNote').textContent = eventSnapshotNote(UCI_EVENTS);
   } catch (error) {
     feedState = 'error';
     UCI_EVENTS = [];
     document.getElementById('feedError').hidden = false;
-    document.getElementById('feedErrorMessage').textContent = location.protocol === 'file:'
-      ? 'To load the JSON event file, open this website through a web server. See the README for local startup instructions.'
-      : `Unable to load UCI events. ${error.name === 'AbortError' ? 'The request timed out.' : error.message}`;
+    document.getElementById('feedErrorMessage').textContent = eventFeedError(error);
   } finally {
-    clearTimeout(timeout);
     render();
   }
 }
 
 document.getElementById('retryFeed').addEventListener('click', loadEvents);
 updateFilterButtonStates();
-MyCalendar.init(loadEvents);
 loadEvents();

@@ -6,6 +6,8 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const code = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const calendarCode = fs.readFileSync(path.join(root, 'calendar.js'), 'utf8');
+const feedCode = fs.readFileSync(path.join(root, 'event-feed.js'), 'utf8');
+const calendarPageCode = fs.readFileSync(path.join(root, 'calendar-page.js'), 'utf8');
 const feed = JSON.parse(fs.readFileSync(path.join(root, 'data/output/unified_events.json'), 'utf8'));
 
 // Small DOM double: serializes text like a browser, but rejects innerHTML
@@ -87,11 +89,13 @@ async function createApp(fetcher, protocol = 'http:', options = {}) {
   };
   const context = vm.createContext({document, localStorage, location: {protocol}, fetch: fetcher,
     Date: FixedDate, URL, Intl, AbortController, setTimeout, clearTimeout, setInterval: fn => timers.push(fn), console});
+  vm.runInContext(feedCode, context);
   vm.runInContext(calendarCode, context);
-  vm.runInContext(code, context);
+  vm.runInContext(options.page === 'calendar' ? calendarPageCode : code, context);
   await new Promise(resolve => setImmediate(resolve));
   return {nodes, storage, timers, document, run: code => vm.runInContext(code, context)};
 }
+const createCalendarApp = (fetcher, protocol = 'http:', options = {}) => createApp(fetcher, protocol, {...options, page:'calendar'});
 const response = data => async () => ({ok: true, json: async () => data});
 
 async function run() {
@@ -261,8 +265,14 @@ async function run() {
     {id:'day',source:'zotspot',title:'All day',tags:['Research'],all_day:true,start_datetime:'2026-11-19T00:00:00-08:00',end_datetime:'2026-11-19T23:59:59-08:00'},
     {id:'point',source:'zotspot',title:'No end',categories:['Workshop'],start_datetime:'2026-11-17T20:00:00-08:00'}
   ];
-  const calendar = await createApp(response(calendarRows));
+  const calendar = await createCalendarApp(response(calendarRows));
   assert.equal(calendar.run('MyCalendar.fields(UCI_EVENTS).map(([k])=>k).join(",")'), 'research,workshop', 'fields use real categories/tags, not the synthetic Events group');
+  assert.equal(calendar.run('countEventFields(UCI_EVENTS, Date.now()).get("workshop").scheduled'),4);
+  assert.equal(calendar.run('countEventFields(UCI_EVENTS, Date.now()).get("research").undated'),1);
+  assert.equal(calendar.run('countEventFields(UCI_EVENTS).get("workshop").total'),5,'unrestricted count includes past events once per source/id');
+  assert.equal(calendar.run('countEventFields(UCI_EVENTS).has("events")'),false);
+  assert.match(calendar.nodes.calendarFields.textContent,/Workshop \(4\)/);
+  assert.match(calendar.nodes.calendarFields.textContent,/Research \(2 dated · 1 unconfirmed\)/);
   calendar.run('var selectedPlan = MyCalendar.plan(UCI_EVENTS, new Set(["wOrKsHoP"]));');
   assert.equal(calendar.run('selectedPlan.scheduled.length'), 4, 'exclude past and same-source duplicate; keep separate sources');
   assert.equal(calendar.run('MyCalendar.plan(UCI_EVENTS, new Set()).scheduled.length'), 0);
@@ -317,21 +327,26 @@ async function run() {
   calendar.nodes.calendarAgendaButton.handlers.click();
   assert.equal(calendar.nodes.calendarAgenda.hidden, false);
   assert.equal(calendar.nodes.calendarMonth.hidden, true);
-  const restored = await createApp(response(calendarRows),'http:',{storage:calendar.storage});
+  const restored = await createCalendarApp(response(calendarRows),'http:',{storage:calendar.storage});
   assert.equal(restored.nodes.calendarFields.querySelectorAll('input').filter(node => node.checked).length,2);
   assert.equal(restored.nodes.calendarMatchAll.checked,true);
   assert.equal(restored.nodes.calendarAgenda.hidden,false);
-  restored.run('searchText="zzzz"; showDemos.checked=true; render();');
+  const browsing = await createApp(response(calendarRows),'http:',{storage:restored.storage});
+  browsing.run('searchText="zzzz"; showDemos.checked=true; render();');
   assert.match(restored.nodes.calendarAgenda.textContent,/Research workshop/,'listing search does not hide calendar matches');
   assert.ok(!restored.nodes.calendarAgenda.textContent.includes('Demo listing'));
   const eventButton = restored.nodes.calendarAgenda.querySelectorAll('button')[0];
-  eventButton.handlers.click();
+  eventButton.focus();
+  restored.timers[0]();
+  assert.equal(restored.document.activeElement.getAttribute('data-calendar-event'), eventButton.getAttribute('data-calendar-event'), 'minute refresh preserves event keyboard focus');
+  const refreshedButton = restored.document.activeElement;
+  refreshedButton.handlers.click();
   assert.equal(restored.nodes.calendarDialog.open,true);
   assert.match(restored.nodes.calendarDetailTitle.textContent,/Research workshop/);
   assert.match(restored.nodes.calendarDialog.textContent,/Location not provided/);
   assert.match(restored.nodes.calendarDialog.textContent,/Organizer not provided/);
   restored.nodes.calendarDialog.close();
-  assert.equal(restored.document.activeElement,eventButton,'closing details restores keyboard focus');
+  assert.equal(restored.document.activeElement,refreshedButton,'closing details restores keyboard focus');
   restored.nodes.calendarClear.handlers.click();
   assert.equal(restored.nodes.calendarEmpty.textContent,'No events match your interests yet.');
   assert.equal(JSON.parse(restored.storage.get('zotlife.myCalendar.v1')).fields.length,0);
@@ -339,7 +354,7 @@ async function run() {
   restored.nodes.calendarFieldSearch.handlers.input();
   assert.equal(restored.nodes.calendarFields.querySelectorAll('input').length,1);
 
-  const unsafeCalendar = await createApp(response([
+  const unsafeCalendar = await createCalendarApp(response([
     {id:'unsafe',source:'z',title:'<img src=x onerror=alert(1)>',description:'<script>alert(1)</script>',location:'<b>Room</b>',organizer_name:'<i>Club</i>',categories:['<img>'],tags:['Safety'],start_datetime:'2026-11-17T18:00:00-08:00',rsvp_url:'javascript:alert(1)'},
     {id:'safe',source:'z',title:'Safe fallback link',tags:['Safety'],start_datetime:'2026-11-17T19:00:00-08:00',rsvp_url:'person@example.com',source_url:'https://example.com/event'}
   ]));
@@ -355,23 +370,22 @@ async function run() {
   assert.equal(unsafeCalendar.nodes.calendarDialog.querySelectorAll('a')[0].href,'https://example.com/event');
   assert.equal(unsafeCalendar.nodes.calendarDialog.querySelectorAll('a')[0].getAttribute('target'),'_blank');
 
-  const privateStorage = await createApp(response(calendarRows),'http:',{blockStorage:true});
+  const privateStorage = await createCalendarApp(response(calendarRows),'http:',{blockStorage:true});
   choose(privateStorage,'workshop');
   assert.equal(privateStorage.run('feedState'),'ready');
   assert.match(privateStorage.nodes.calendarPreferenceNote.textContent,/could not be saved/);
   assert.match(privateStorage.nodes.calendarSummary.textContent,/4 upcoming/);
-  const corruptStorage = await createApp(response(calendarRows),'http:',{storage:new Map([['zotlife.myCalendar.v1','{bad json']])});
+  const corruptStorage = await createCalendarApp(response(calendarRows),'http:',{storage:new Map([['zotlife.myCalendar.v1','{bad json']])});
   assert.equal(corruptStorage.run('feedState'),'ready');
   assert.match(corruptStorage.nodes.calendarPreferenceNote.textContent,/could not be read/);
-  assert.equal(broken.nodes.calendarError.hidden,true,'calendar recovered with the shared feed');
-  const calendarError = await createApp(async()=>({ok:false,status:503}));
+  const calendarError = await createCalendarApp(async()=>({ok:false,status:503}));
   assert.equal(calendarError.nodes.calendarError.hidden,false);
   assert.match(calendarError.nodes.calendarErrorMessage.textContent,/503/);
   calendarError.run('fetch = async()=>({ok:true,json:async()=>[]});');
   await calendarError.nodes.calendarRetry.handlers.click();
   assert.equal(calendarError.nodes.calendarError.hidden,true);
   let finishFetch;
-  const loadingCalendar = await createApp(()=>new Promise(resolve=>{finishFetch=resolve;}));
+  const loadingCalendar = await createCalendarApp(()=>new Promise(resolve=>{finishFetch=resolve;}));
   assert.equal(loadingCalendar.nodes.calendarState.hidden,false);
   assert.equal(loadingCalendar.nodes.calendarControls.hidden,true);
   finishFetch({ok:true,json:async()=>calendarRows});
@@ -379,13 +393,34 @@ async function run() {
   assert.equal(loadingCalendar.nodes.calendarState.hidden,true);
   assert.equal(loadingCalendar.nodes.calendarControls.hidden,false);
   let clockNow = '2026-11-16T20:00:00Z';
-  const expiring = await createApp(response([{id:'live',source:'z',title:'Ending soon',tags:['Live'],start_datetime:'2026-11-16T10:00:00-08:00',end_datetime:'2026-11-16T13:00:00-08:00'}]),'http:',{now:()=>clockNow});
+  const expiring = await createCalendarApp(response([{id:'live',source:'z',title:'Ending soon',tags:['Live'],start_datetime:'2026-11-16T10:00:00-08:00',end_datetime:'2026-11-16T13:00:00-08:00'}]),'http:',{now:()=>clockNow});
   choose(expiring,'live');
   assert.match(expiring.nodes.calendarSummary.textContent,/1 upcoming/);
+  expiring.nodes.calendarDays.querySelectorAll('button')[0].focus();
   clockNow = '2026-11-16T21:01:00Z';
   expiring.timers[0]();
   assert.match(expiring.nodes.calendarSummary.textContent,/0 upcoming/);
-  return 'Passed: tag-only search, visible active filters, all 27 categories, date windows/ranges, time-of-day filters, chronological ordering, Pacific date headings, original category badges, topic tags, category filtering and counts, all-day display, real feed loading, ongoing/past/undated filters, search, empty states, optional demos, safe rendering, bad dates, malformed JSON, HTTP errors, retry and file startup guidance.';
+  assert.match(expiring.nodes.calendarFields.textContent,/Live \(0\)/,'available field counts refresh when an event expires');
+  assert.equal(expiring.document.activeElement,expiring.nodes.calendarHeading,'focus moves to calendar heading when the focused event expires');
+  const tagCounts = await createApp(response([
+    {id:'one',source:'z',title:'Exact',tags:['Career','career'],start_datetime:'2026-11-17T10:00:00-08:00'},
+    {id:'two',source:'z',title:'Longer tag',tags:['Career Workshop'],start_datetime:'2026-11-17T11:00:00-08:00'},
+    {id:'old',source:'z',title:'Old',tags:['Career'],start_datetime:'2026-11-15T11:00:00-08:00'}
+  ]));
+  assert.ok(tagCounts.nodes.eventTagChoices.querySelectorAll('button').some(button=>button.textContent==='Career (1)'));
+  const career = tagCounts.nodes.eventTagChoices.querySelectorAll('button').find(button=>button.textContent==='Career (1)');
+  career.handlers.click();
+  assert.equal(tagCounts.run('getFilteredListings().length'),1,'tag chips use exact fields so the count agrees with their result');
+  assert.equal(tagCounts.run('getFilteredListings()[0].title'),'Exact');
+  tagCounts.nodes.tagSearch.value='career';
+  tagCounts.nodes.tagSearch.handlers.input();
+  assert.equal(tagCounts.run('getFilteredListings().length'),2,'typed tag search keeps its original partial matching behavior');
+  tagCounts.run('eventPeriod.value="all"; render();');
+  assert.ok(tagCounts.nodes.eventTagChoices.querySelectorAll('button').some(button=>button.textContent==='Career (2)'));
+  tagCounts.nodes.showDemos.checked = true;
+  tagCounts.nodes.showDemos.handlers.change();
+  assert.equal(tagCounts.run('LISTINGS.length'),21,'demo toggle still loads all demo resources without an All button');
+  return 'Passed: calendar exact ANY/ALL interests, saved preferences, two separate page lifecycles, Pacific/DST day spans, multi-day/all-day/unknown dates, conflicts, safe details and retry; tag-only search, visible active filters, all 27 categories, date windows/ranges, time-of-day filters, chronological ordering, Pacific date headings, original category badges, topic tags, category filtering and counts, all-day display, real feed loading, ongoing/past/undated filters, search, empty states, optional demos, safe rendering, bad dates, malformed JSON, HTTP errors, retry and file startup guidance.';
 }
 module.exports = run;
 if (require.main === module) run().then(console.log).catch(error => {console.error(error); process.exitCode = 1;});

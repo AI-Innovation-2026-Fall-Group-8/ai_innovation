@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="campus_connect.css">
+  <title>My Calendar | ZotLife</title>
+</head>
+<body class="calendar-page">
+<header>
+  <h1>ZotLife</h1>
+  <p>Find clubs, jobs, housing &amp; more — all in one place.</p>
+  <nav class="header-nav" aria-label="Main navigation">
+    <a href="campus_connect___mvp_prototype.html">Events</a>
+    <a href="calendar.html" aria-current="page">My Calendar</a>
+    <a href="resources.html">Resources</a>
+    <a href="https://campusgroups.uci.edu/events" target="_blank" rel="noopener noreferrer">Live UCI events ↗</a>
+  </nav>
+</header>
+<main>
+  <section id="myCalendar" aria-labelledby="calendarHeading">
+    <div class="calendar-intro">
+      <div><h2 id="calendarHeading" tabindex="-1">My Calendar</h2>
+        <p>Choose your interests. Matching upcoming and ongoing events fill your calendar automatically.</p></div>
+      <a href="campus_connect___mvp_prototype.html">Browse all listings ↓</a>
+    </div>
+    <p class="calendar-help">Saved on this browser · Pacific Time · Separate from Events search filters · Demo listings are excluded.</p>
+    <p id="calendarState" role="status">Loading UCI events…</p>
+    <div id="calendarError" role="alert" hidden>
+      <p id="calendarErrorMessage"></p>
+      <button id="calendarRetry" class="filter-btn" type="button">Try again</button>
+    </div>
+    <div id="calendarControls" hidden>
+      <fieldset class="calendar-interests">
+        <legend>Interest fields</legend>
+        <label class="calendar-search-label" for="calendarFieldSearch">Find an interest
+          <input id="calendarFieldSearch" type="search" placeholder="Search categories and tags…" autocomplete="off">
+        </label>
+        <div id="calendarFields" class="calendar-fields"></div>
+        <p class="calendar-help">Counts show each field’s upcoming and ongoing events. Undated matches are counted separately.</p>
+        <p id="calendarFieldsEmpty" hidden></p>
+        <div class="calendar-interest-actions">
+          <button id="calendarClear" class="filter-btn" type="button">Clear all</button>
+          <label><input id="calendarMatchAll" type="checkbox"> Match all selected fields</label>
+        </div>
+      </fieldset>
+      <p id="calendarPreferenceNote" class="calendar-help" role="status"></p>
+      <div class="calendar-toolbar">
+        <div class="calendar-navigation" role="group" aria-label="Choose a month">
+          <button id="calendarPrevious" type="button" class="filter-btn" aria-label="Previous month">←</button>
+          <h3 id="calendarMonthLabel" aria-live="polite"></h3>
+          <button id="calendarNext" type="button" class="filter-btn" aria-label="Next month">→</button>
+          <button id="calendarToday" type="button" class="filter-btn">This month</button>
+          <button id="calendarNextMatch" type="button" class="filter-btn">Next match</button>
+        </div>
+        <div role="group" aria-label="Calendar view" class="calendar-view-buttons">
+          <button id="calendarMonthButton" type="button" class="filter-btn" aria-pressed="true">Month</button>
+          <button id="calendarAgendaButton" type="button" class="filter-btn" aria-pressed="false">Agenda</button>
+        </div>
+      </div>
+      <p id="calendarSummary" role="status"></p>
+      <p id="calendarEmpty" class="calendar-empty">No events match your interests yet.</p>
+      <div id="calendarMonth" role="region" aria-label="Month calendar, scroll horizontally on small screens" tabindex="0">
+        <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div id="calendarDays" class="calendar-grid"></div>
+      </div>
+      <div id="calendarAgenda" aria-label="Agenda for the selected month" hidden></div>
+      <section id="calendarUnknown" aria-labelledby="calendarUnknownHeading" hidden>
+        <h3 id="calendarUnknownHeading">Dates unconfirmed</h3>
+        <p>These events match your interests but need a confirmed date before they can appear on the calendar.</p>
+        <ul id="calendarUnknownList"></ul>
+      </section>
+    </div>
+  </section>
+  <dialog id="calendarDialog" aria-labelledby="calendarDetailTitle"></dialog>
+
+  <p id="calendarSnapshotNote" class="calendar-help"></p>
+</main>
+<footer>ZotLife · <a href="campus_connect___mvp_prototype.html">Search events</a> · <a href="resources.html">Campus Resources</a></footer>
+<script src="./event-feed.js" defer></script>
+<script src="./calendar.js" defer></script>
+<script src="./calendar-page.js" defer></script>
+</body>
+</html>

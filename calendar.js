@@ -113,7 +113,7 @@ const MyCalendar = (() => {
   function schedule(event) {
     if (!event.start) return 'Date to be confirmed';
     if (event.allDay) return `All day · ${dateLabel(key(event.start))}${multiDay(event) ? ' through ' + dateLabel(lastDay(event)) + ' · Multi-day' : ''}`;
-    return fullTime(event.start) + (event.end ? ' – ' + fullTime(event.end) : ' · End time not provided') + (multiDay(event) ? ' · Multi-day' : '');
+    return fullTime(event.start) + (event.end && endTime(event) > Date.parse(event.start) ? ' – ' + fullTime(event.end) : !event.end ? ' · End time not provided' : '') + (multiDay(event) ? ' · Multi-day' : '');
   }
 
   function save() {
@@ -141,11 +141,24 @@ const MyCalendar = (() => {
         save();
         render();
       });
-      wrapper.append(input, element('span', label));
+      const count = element('span', '', 'calendar-field-count');
+      count.setAttribute('data-calendar-field-count', value);
+      wrapper.append(input, element('span', label), count);
       container.append(wrapper);
     });
     get('calendarFieldsEmpty').hidden = choices.length > 0;
     get('calendarFieldsEmpty').textContent = query ? 'No interest fields match this search.' : 'This feed has no categories or tags yet.';
+    renderCounts();
+  }
+
+  function renderCounts() {
+    const counts = countEventFields(items, Date.now());
+    [...get('calendarFields').querySelectorAll('span')].forEach(node => {
+      const field = node.getAttribute('data-calendar-field-count');
+      if (!field) return;
+      const count = counts.get(field) || {scheduled: 0, undated: 0};
+      node.textContent = count.undated ? ` (${count.scheduled} dated · ${count.undated} unconfirmed)` : ` (${count.scheduled})`;
+    });
   }
 
   function showEvent(event, current) {
@@ -186,11 +199,13 @@ const MyCalendar = (() => {
   function eventButton(event, day, current) {
     const button = element('button', null, 'calendar-event');
     button.type = 'button';
+    button.setAttribute('data-calendar-event', identity(event));
+    button.setAttribute('data-calendar-day', day);
     let when = 'Date to be confirmed';
     if (event.start) {
       when = event.allDay ? 'All day' : multiDay(event)
         ? day === key(event.start) ? 'Starts ' + clock(event.start) : day === lastDay(event) ? 'Until ' + clock(event.end) : 'Continues'
-        : clock(event.start) + (event.end ? ' – ' + clock(event.end) : '');
+        : clock(event.start) + (event.end && endTime(event) > Date.parse(event.start) ? ' – ' + clock(event.end) : '');
       if (multiDay(event)) when += ' · Multi-day';
     }
     button.append(element('span', event.title, 'calendar-event-title'), element('span', when, 'calendar-event-time'));
@@ -207,13 +222,22 @@ const MyCalendar = (() => {
   }
 
   function render() {
+    const active = document.activeElement;
+    const focusContainer = active && ['calendarDays', 'calendarAgenda', 'calendarUnknownList']
+      .find(id => [...get(id).querySelectorAll('button')].includes(active));
+    const focusKey = focusContainer && active.getAttribute('data-calendar-event');
+    const focusDay = focusContainer && active.getAttribute('data-calendar-day');
     const ready = feedStatus === 'ready';
     get('calendarControls').hidden = !ready;
     get('calendarState').hidden = ready || feedStatus === 'error';
     get('calendarState').textContent = 'Loading UCI events…';
     get('calendarError').hidden = feedStatus !== 'error';
-    if (!ready) return;
+    if (!ready) {
+      if (focusContainer) get('calendarHeading').focus();
+      return;
+    }
     const current = plan(items, selected, matchAll);
+    renderCounts();
     const days = monthDays(current.scheduled, month);
     const displayed = new Set([...days.values()].flat().map(identity));
     const absent = [...selected].filter(value => !fields(items).some(([field]) => field === value)).length;
@@ -275,6 +299,12 @@ const MyCalendar = (() => {
       li.append(eventButton(event, '', current));
       unknown.append(li);
     });
+    // The minute refresh must not strand a keyboard user on a removed button.
+    if (focusContainer) {
+      const replacement = [...get(focusContainer).querySelectorAll('button')].find(button =>
+        button.getAttribute('data-calendar-event') === focusKey && button.getAttribute('data-calendar-day') === focusDay);
+      (replacement || get('calendarHeading')).focus();
+    }
   }
 
   function init(retryFeed) {
