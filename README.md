@@ -4,11 +4,15 @@ Repository: https://github.com/AI-Innovation-2026-Fall-Group-8/ai_innovation
 
 For the new public calendar/newsletter tools and the command that imports their
 valid events into this website, see [Public feeds](tools/zot_event_crawl/PUBLIC_FEEDS.md).
+For the broader 40-source collection, larger dataset, analysis report and exact
+refresh commands, see [Expanded crawl](tools/zot_event_crawl/EXPANDED_CRAWL.md).
+For the full ZotSpot directory workflow, see [Organization-site crawl](tools/zot_event_crawl/README.md#collect-upcoming-events-from-the-full-zotspot-directory).
 
 The website loads `data/output/unified_events.json` over HTTP on page load.
-Events are not embedded in HTML. Your crawler remains a separate collection tool;
-its original folder has not been changed. The included feed contains 295 events
-from your supplied snapshot, whose records were updated on November 10, 2026.
+The feed contains 337 listings from three collections. It includes 295 original
+ZotSpot events, five events from the November 23 public-source crawl, and 37
+upcoming or ongoing events from the November 30 organization-site crawl. The
+crawlers run separately from the website.
 
 ## Run locally
 
@@ -110,7 +114,7 @@ clearing filters resets the category and date selections.
 - **Visible filters:** the summary lists keywords, tag query, category, dates and
   start-time filter. Category choices show the matching count under other filters
   and the category total when they differ. Clear filters resets every filter,
-  turns demos off and restores all 295 events in this snapshot.
+  turns demos off and displays every event in the published snapshot.
 
 The reported 13-result view had `leadership` in the main search. All event
 categories clears only the category selection; the search still narrows results.
@@ -135,7 +139,8 @@ The original cleaned schedule is retained as `date_text` in the public feed.
 Timezone offsets are calculated for each date in America/Los_Angeles (or the
 record's supplied timezone), so daylight saving changes are handled by date.
 The supplied snapshot now has 295 parsed starts and ends, recovering 266 starts
-that were missing from its normalized fields. No newer events were crawled.
+that were missing from its normalized fields. That describes the original ZotSpot
+import; the newer public-source additions are documented in Expanded crawl above.
 
 `eventCategory` (`p5`) supplies primary categories. `eventTags` (`p22`) supplies
 additional topics; the visible linked label is preferred over accessibility text

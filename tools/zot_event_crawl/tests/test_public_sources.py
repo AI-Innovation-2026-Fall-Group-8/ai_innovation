@@ -26,6 +26,10 @@ class PublicSourceTests(unittest.TestCase):
         self.assertEqual(public_url('https://calendar.google.com/calendar/ical/club/private-secret/basic.ics'), '')
         self.assertEqual(public_url('file:///tmp/calendar.ics'), '')
 
+    def test_old_uci_links_use_the_secure_origin(self):
+        self.assertEqual(public_url('http://career.uci.edu/about/events/'),'https://career.uci.edu/about/events/')
+        self.assertEqual(public_url('http://club.example/'),'http://club.example/')
+
     def test_webcal_and_feed_autodiscovery(self):
         sources = published_sources('<a href="webcal://club.example/calendar.ics">Calendar</a><link rel="alternate" type="application/rss+xml" href="/newsletter/feed/">', 'https://club.example/')
         self.assertEqual({s['kind'] for s in sources}, {'calendar_feed', 'newsletter_feed'})

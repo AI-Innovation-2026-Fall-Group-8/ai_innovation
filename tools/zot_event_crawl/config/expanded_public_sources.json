@@ -1,0 +1,629 @@
+[
+  {
+    "id": "56556",
+    "name": "American Society of Mechanical Engineers at UCI",
+    "website": "https://sites.uci.edu/asmeuci/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://asmeuci.com/"
+    },
+    "public_sources": [
+      {
+        "url": "https://zotspot.uci.edu/ical/uci/ical_club_56556.ics",
+        "kind": "calendar_feed",
+        "found_on": "https://zotspot.uci.edu/ics_helper?TB_iframe=true&embed=1&height=550&modal=true&mode=set&width=850",
+        "link_label": "Public group calendar",
+        "evidence": "published_link"
+      }
+    ],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33710",
+    "name": "ICS Student Council (ICSSC)",
+    "website": "https://studentcouncil.ics.uci.edu/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://studentcouncil.ics.uci.edu/"
+    },
+    "public_sources": [
+      {
+        "url": "https://zotspot.uci.edu/ical/uci/ical_club_33710.ics",
+        "kind": "calendar_feed",
+        "found_on": "https://zotspot.uci.edu/ics_helper?TB_iframe=true&embed=1&height=550&modal=true&mode=set&width=850",
+        "link_label": "Public group calendar",
+        "evidence": "published_link"
+      }
+    ],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "uci-wen-public-health",
+    "name": "UC Irvine Wen Public Health",
+    "website": "https://publichealth.uci.edu/",
+    "organizer_type": "university",
+    "category": "",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": null,
+    "public_sources": [
+      {
+        "url": "https://publichealth.uci.edu/news-and-media/events/",
+        "kind": "calendar_page",
+        "found_on": "https://publichealth.uci.edu/",
+        "link_label": "Events",
+        "evidence": "published_link"
+      },
+      {
+        "url": "https://publichealth.uci.edu/news-and-media/newsletters-publications/",
+        "kind": "newsletter_archive",
+        "found_on": "https://publichealth.uci.edu/",
+        "link_label": "Newsletters & Publications",
+        "evidence": "published_link"
+      }
+    ],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33329",
+    "name": "180 Degrees Consulting at UC Irvine",
+    "website": "https://180dc-uci.org/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup",
+      "link_label": "Website",
+      "href": "https://180dc-uci.org/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33432",
+    "name": "Accounting Association",
+    "website": "https://www.accountinguci.com/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup",
+      "link_label": "Website",
+      "href": "https://www.accountinguci.com/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33471",
+    "name": "American Red Cross Club at UCI",
+    "website": "https://www.rccatuci.club/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Community Service",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://www.rccatuci.club/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33477",
+    "name": "Anime Club at UCI (formerly Anime Community Club at UCI)",
+    "website": "https://uci.moe/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Hobbies and Interests",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://uci.moe/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33505",
+    "name": "Artificial Intelligence at UCI",
+    "website": "https://aiclub.ics.uci.edu/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://aiclub.ics.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33509",
+    "name": "Association for Computing Machinery at UC Irvine - ACM",
+    "website": "https://acm-uci.org/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://acm-uci.org/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33511",
+    "name": "Astronomy Club at UCI",
+    "website": "https://sites.uci.edu/astroclubatuci/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Hobbies and Interests",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://sites.uci.edu/astroclubatuci/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33616",
+    "name": "Cyber at UCI",
+    "website": "https://cyberclub.ics.uci.edu/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Hobbies and Interests",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://cyberclub.ics.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33626",
+    "name": "Design at UCI",
+    "website": "http://designatuci.com/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Hobbies and Interests",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "http://designatuci.com/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33642",
+    "name": "Engineering Student Council (ESC)",
+    "website": "http://esc.eng.uci.edu/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "http://esc.eng.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33724",
+    "name": "Institute of Electrical and Electronics Engineers at UCI - IEEE",
+    "website": "http://ieee.ics.uci.edu/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "http://ieee.ics.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33956",
+    "name": "Society of Physics Students",
+    "website": "https://sites.uci.edu/spsuci/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://sites.uci.edu/spsuci/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33957",
+    "name": "Society of Women Engineers",
+    "website": "https://sites.uci.edu/societywomenengineers",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://sites.uci.edu/societywomenengineers"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "34024",
+    "name": "Tomo No Kai (Tomo)",
+    "website": "https://tomonokai.squarespace.com/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Multicultural",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://tomonokai.squarespace.com/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "34060",
+    "name": "Women in CyberSecurity Student Chapter at UCI - WiCyS",
+    "website": "https://sites.uci.edu/wicys/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://sites.uci.edu/wicys/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "34061",
+    "name": "Women in Information and Computer Sciences",
+    "website": "http://wics.ics.uci.edu/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "http://wics.ics.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "35415",
+    "name": "ANTrepreneur Center",
+    "website": "http://antrepreneur.uci.edu/",
+    "organizer_type": "university",
+    "category": "Departments and Programs",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "http://antrepreneur.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "35977",
+    "name": "Beall Applied Innovation",
+    "website": "http://innovation.uci.edu/",
+    "organizer_type": "university",
+    "category": "Departments and Programs - Career and Professional",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "http://innovation.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "37456",
+    "name": "Division of Career Pathways",
+    "website": "http://career.uci.edu/",
+    "organizer_type": "university",
+    "category": "Departments and Programs",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "http://career.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "44411",
+    "name": "Center For Student Wellness & Health Promotion",
+    "website": "https://studentwellness.uci.edu/",
+    "organizer_type": "university",
+    "category": "Departments and Programs - Community Service, Fitness, Peer Support, Health and Wellness",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://studentwellness.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "35463",
+    "name": "Undergraduate Research Opportunities Program (UROP)",
+    "website": "https://www.urop.uci.edu/",
+    "organizer_type": "university",
+    "category": "Departments and Programs",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://www.urop.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "48783",
+    "name": "Veteran Services Center",
+    "website": "https://veteran.uci.edu/",
+    "organizer_type": "university",
+    "category": "Departments and Programs",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://veteran.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "13702",
+    "name": "Student Life and Leadership",
+    "website": "http://studentlife.uci.edu/",
+    "organizer_type": "university",
+    "category": "Departments and Programs",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "http://studentlife.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "37260",
+    "name": "Lesbian, Gay, Bisexual, Transgender Resource Center (LGBTRC)",
+    "website": "http://lgbtrc.uci.edu/",
+    "organizer_type": "university",
+    "category": "Departments and Programs",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "http://lgbtrc.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "36403",
+    "name": "Academic Testing Center",
+    "website": "http://testingcenter.uci.edu/",
+    "organizer_type": "university",
+    "category": "Departments and Programs",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup",
+      "link_label": "Website",
+      "href": "http://testingcenter.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33461",
+    "name": "Amateur Radio Association at UCI - ARA",
+    "website": "https://sites.google.com/uci.edu/k6uci/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Community Service, Hobbies and Interests",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://sites.google.com/uci.edu/k6uci/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33532",
+    "name": "Biomedical Engineering Society at UCI (BMES)",
+    "website": "https://bmesatucirvine.weebly.com/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://bmesatucirvine.weebly.com/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "71512",
+    "name": "Biotechnology Society",
+    "website": "https://ucibiotechsociety.org/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Hobbies and Interests",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://ucibiotechsociety.org/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "71505",
+    "name": "Black in Tech",
+    "website": "https://bit.ics.uci.edu/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Career and Professional, Hobbies and Interests, Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://bit.ics.uci.edu/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "71661",
+    "name": "Society of Engineers, Scientists, and Entrepreneurs at UCI",
+    "website": "https://sese-uci.org/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Multicultural, Peer Support, Hobbies and Interests, International",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://sese-uci.org/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "71326",
+    "name": "Achieving College Excellence - Social Ecology",
+    "website": "https://students.soceco.uci.edu/pages/ace-achieving-college-excellence",
+    "organizer_type": "university",
+    "category": "Departments and Programs - Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup",
+      "link_label": "Website",
+      "href": "https://students.soceco.uci.edu/pages/ace-achieving-college-excellence"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33433",
+    "name": "Active Minds at UCI",
+    "website": "https://activemindsatuci.wixsite.com/activemindsatuci",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Peer Support",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup",
+      "link_label": "Website",
+      "href": "https://activemindsatuci.wixsite.com/activemindsatuci"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33435",
+    "name": "Acts2fellowship at UCI",
+    "website": "http://www.a2firvine.org/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Religious and Spiritual",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup",
+      "link_label": "Website",
+      "href": "http://www.a2firvine.org/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33438",
+    "name": "Aerodynamix A Cappella (formerly Aerodynamix Acappella - AD)",
+    "website": "https://aerodynamixatuci.wixsite.com/aerodynamix-acapella",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Creative Arts, Performance and Entertainment",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup",
+      "link_label": "Website",
+      "href": "https://aerodynamixatuci.wixsite.com/aerodynamix-acapella"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33440",
+    "name": "Ahlul-Bayt Student Association",
+    "website": "https://absanetwork.com/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Multicultural, Religious and Spiritual",
+    "directory_url": "https://zotspot.uci.edu/club_signup",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup",
+      "link_label": "Website",
+      "href": "https://absanetwork.com/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33444",
+    "name": "Alpha Chi Omega",
+    "website": "https://www.ucialphachi.com/",
+    "organizer_type": "club",
+    "category": "Sorority and Fraternity Life - Sorority/Fraternity Life",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "https://www.ucialphachi.com/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  },
+  {
+    "id": "33446",
+    "name": "Alpha Epsilon Delta Pre-Health Honor Society - AED",
+    "website": "http://aedcalepsilon.org/",
+    "organizer_type": "club",
+    "category": "Campus Organizations - Academics and Honors",
+    "directory_url": "https://zotspot.uci.edu/club_signup?view=all&",
+    "website_evidence": {
+      "page_url": "https://zotspot.uci.edu/club_signup?view=all&",
+      "link_label": "Website",
+      "href": "http://aedcalepsilon.org/"
+    },
+    "public_sources": [],
+    "selection": "published_directory_or_documented_override"
+  }
+]

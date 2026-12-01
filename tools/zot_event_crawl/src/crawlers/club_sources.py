@@ -24,6 +24,7 @@ SOCIAL_HOSTS = {'instagram': ('instagram.com',), 'linkedin': ('linkedin.com',),
                 'discord': ('discord.gg','discord.com'), 'tiktok': ('tiktok.com',),
                 'facebook': ('facebook.com',), 'youtube': ('youtube.com','youtu.be')}
 HUBS = ('linktr.ee', 'beacons.ai')
+DISCOVERY_KEYWORDS = re.compile(r'\b(?:events?|calendars?|news|newsletters?|announcements?|happenings?|workshops?|seminars?|talks?|lectures?|programs?|opportunities|resources?|activities|archives?|updates?|contact|about|connect|social)\b', re.I)
 
 
 def now():
@@ -185,6 +186,7 @@ class PublicClient:
     def __init__(self, delay=2.0, timeout=20, max_bytes=30_000_000):
         self.delay, self.timeout, self.max_bytes = max(0, delay), timeout, max_bytes
         self.opener, self.robots, self.last = build_opener(NoRedirect()), {}, {}
+        self.host_delays = {}
 
     def _validate(self, url):
         parts = urlsplit(url)
@@ -196,14 +198,22 @@ class PublicClient:
 
     def _request(self, url):
         self._validate(url)
-        host = urlsplit(url).netloc
-        wait = self.delay - (time.monotonic() - self.last.get(host, 0))
+        host = urlsplit(url).hostname
+        wait = self.host_delays.get(host, self.delay) - (time.monotonic() - self.last.get(host, 0))
         if wait > 0:
             time.sleep(wait)
         self.last[host] = time.monotonic()
         req = Request(url, headers={'User-Agent':USER_AGENT,'Accept':'text/html,application/ld+json,application/json,text/calendar;q=0.8,*/*;q=0.5'})
         with self.opener.open(req, timeout=self.timeout) as response:
-            data = response.read(self.max_bytes + 1)
+            data = bytearray()
+            deadline = time.monotonic() + self.timeout
+            while len(data) <= self.max_bytes:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError('response_read_timeout')
+                chunk = response.read1(min(65_536, self.max_bytes + 1 - len(data)))
+                if not chunk:
+                    break
+                data.extend(chunk)
             if len(data) > self.max_bytes:
                 raise ValueError('response_too_large')
             return data.decode(response.headers.get_content_charset() or 'utf-8', errors='replace'), response.headers.get_content_type()
@@ -222,7 +232,7 @@ class PublicClient:
                         self.robots[origin] = parser
                         crawl_delay = parser.crawl_delay(USER_AGENT) or parser.crawl_delay('*')
                         if crawl_delay:
-                            self.delay = max(self.delay, crawl_delay)
+                            self.host_delays[parts.hostname] = max(crawl_delay, self.host_delays.get(parts.hostname, self.delay))
                         break
                     except HTTPError as error:
                         if error.code in (301,302,303,307,308):
@@ -256,6 +266,9 @@ class PublicClient:
                         if not target:
                             raise ValueError('invalid_redirect')
                         url = target
+                        if any(part in urlsplit(url).path.lower() for part in ('accounts/login', '/auth/login', '/checkpoint/')):
+                            result.update(url=url, status='login_required')
+                            return result
                         continue
                     result.update(url=url,status='rate_limited' if error.code == 429 else 'http_error', http_status=error.code)
                     return result
@@ -289,7 +302,8 @@ def relevant_pages(html, url):
             continue
         same_site = other.hostname == parts.hostname and (not prefix or other.path.startswith(prefix))
         hub = any(host_matches(other.hostname or '', domain) for domain in HUBS)
-        if hub or (same_site and re.search(r'contact|about|event|calendar|connect|social|newsletter|announcement|archive', link['label'] + ' ' + other.path, re.I)):
+        words = re.sub(r'[-_/]', ' ', link['label'] + ' ' + other.path)
+        if hub or (same_site and DISCOVERY_KEYWORDS.search(words)):
             if not re.search(r'logout|signout|login|signup|register|wp-admin|\.pdf$', other.path,re.I):
                 result.append(link['url'])
     return list(dict.fromkeys(result))

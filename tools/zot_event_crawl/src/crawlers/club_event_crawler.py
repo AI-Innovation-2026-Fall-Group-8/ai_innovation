@@ -28,8 +28,9 @@ def event_nodes(value):
             yield from event_nodes(child)
     elif isinstance(value,dict):
         types=value.get('@type',[])
-        types=[types] if isinstance(types,str) else types
-        if any(isinstance(t,str) and t.rsplit('/',1)[-1].endswith('Event') for t in types):
+        types=[types] if isinstance(types,str) else types if isinstance(types,list) else []
+        non_occurrences = {'BroadcastEvent', 'PublicationEvent', 'OnDemandEvent'}
+        if any(isinstance(t,str) and t.endswith('Event') and t.rsplit('/',1)[-1] not in non_occurrences for t in types):
             yield value
         for child in value.values():
             if isinstance(child,(dict,list)):
@@ -64,7 +65,8 @@ def structured_events(html, page_url, club):
             if not title or not original.get('startDate'):
                 candidates.append({**item,'status':'needs_review','reason':'missing_name_or_event_start'})
                 continue
-            if 'cancelled' in str(original.get('eventStatus','')).lower():
+            status = str(original.get('eventStatus','')).lower()
+            if any(value in status for value in ('cancelled', 'canceled', 'postponed')):
                 candidates.append({**item,'status':'cancelled'})
                 continue
             zone='America/Los_Angeles'
@@ -104,18 +106,24 @@ def structured_events(html, page_url, club):
                 image=image.get('url','')
             image=clean_url(image,page_url) if isinstance(image,str) and image else None
             timestamp=now()
+            organizer=original.get('organizer', {})
+            if isinstance(organizer,list):
+                organizer=organizer[0] if organizer else {}
+            explicit_organizer=text_value(organizer)
+            organizer_name=explicit_organizer or club['name']
+            organizer_url=clean_url(organizer.get('url',''),page_url) if isinstance(organizer,dict) and organizer.get('url') else club['website'] if not explicit_organizer else None
             record={
                 'id':digest(club['id']+'|'+url+'|'+title+'|'+start), 'source':'club_website',
                 'source_url':url, 'title':title,'description':text_value(original.get('description','')),
                 'start_datetime':start,'end_datetime':end,'timezone':zone,'all_day':all_day,
                 'location':location_text,'location_type':'virtual' if isinstance(location,dict) and location.get('@type')=='VirtualLocation' else 'physical' if location_text else 'tbd',
-                'organizer_name':club['name'],'organizer_id':club['id'],'organizer_type':'club','organizer_url':club['website'],
+                'organizer_name':organizer_name,'organizer_id':club['id'] if not explicit_organizer or explicit_organizer.casefold()==club['name'].casefold() else None,'organizer_type':'club' if not explicit_organizer else 'organization','organizer_url':organizer_url,
                 'categories':[text_value(original.get('eventType'))] if original.get('eventType') else [],
                 'tags':[text_value(tag).strip() for tag in keywords if text_value(tag).strip()] if isinstance(keywords,list) else [],
                 'audience':'students','image_url':image,'flyer_url':image,
                 'rsvp_required':None,'rsvp_url':clean_url(offer.get('url',''),page_url) if isinstance(offer,dict) and offer.get('url') else url,
                 'rsvp_deadline':None,'cost':cost,'first_seen':timestamp,'last_updated':timestamp,
-                'raw_data':{'extraction':'schema.org/Event','collected_from':page_url,'event':original}}
+                'raw_data':{'extraction':'schema.org/Event','collected_from':page_url,'organizer_explicit':bool(explicit_organizer),'event':original}}
             events.append(record)
     return events,candidates
 
