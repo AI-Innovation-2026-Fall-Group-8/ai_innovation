@@ -1,14 +1,33 @@
 # ZotLife crawler and event feed runbook
 
-Run the commands from the `ai_innovation` repository root. Choose the crawlers
-that match the sources you want to refresh, then merge the event JSON into
-[`data/output/unified_events.json`](data/output/unified_events.json). The Events
-page reads that file over HTTP when it loads.
+Run the commands from the `ai_innovation` repository root. The Events page reads
+[`data/output/unified_events.json`](data/output/unified_events.json) over HTTP
+when it loads.
+
+## Refresh ZotLife with one command
+
+After the one-time setup below, run:
+
+```bash
+.venv/bin/python scripts/refresh_events.py
+```
+
+This fetches the ZotSpot directory, crawls the listed organization sites, checks
+five clubs for structured events, and runs the 40-source public calendar and
+newsletter crawl. It merges those outputs with the reviewed 300-event baseline.
+Pass `--base` followed by one or more snapshot paths to use a different baseline.
+
+The command prints the run directory under
+`tools/zot_event_crawl/data/output/refresh/`. Each run has a `crawl_progress.log`,
+source reports, and a `website_import_report.json`. Add `--preview` to build the
+combined JSON in that directory for review. A normal refresh replaces the
+website JSON after validation. Once it completes, reload the Events page.
 
 ## Set up the shell
 
-Use Python 3.9 or newer. Run the setup in a new terminal before using the
-commands below. The calendar dependencies support both public-feed crawlers.
+Use Python 3.9 or newer. Create the virtual environment and install its calendar
+dependencies once. Set the shell variables again when using the individual
+crawler commands in a new terminal.
 
 ```bash
 crawler=tools/zot_event_crawl

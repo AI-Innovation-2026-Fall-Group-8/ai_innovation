@@ -17,8 +17,9 @@ Open http://127.0.0.1:8765/. See `README.md` for website details.
 
 ## Updated crawler
 
-Use the [crawler and event feed runbook](CRAWLER_WORKFLOW.md) for commands,
-output paths, and the ZotLife feed update.
+Run `.venv/bin/python scripts/refresh_events.py` to refresh the website feed.
+See the [crawler and event feed runbook](CRAWLER_WORKFLOW.md) for one-time setup,
+progress logs, and individual crawler commands.
 
 Code and all crawler data: `tools/zot_event_crawl/`.
 Read `tools/zot_event_crawl/README.md` for discovery, event collection and publishing.

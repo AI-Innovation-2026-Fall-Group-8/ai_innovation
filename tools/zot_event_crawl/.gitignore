@@ -71,5 +71,6 @@ data/clubs/club_discovery_report.json
 data/clubs/club_public_sources.json
 data/output/public_feeds/
 data/output/organization_sites/
+data/output/refresh/
 data/output/expanded_public/
 data/clubs/expanded_public_sources.json
