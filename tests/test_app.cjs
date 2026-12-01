@@ -219,7 +219,9 @@ async function run() {
   // Reproduce the reported category issue: an active keyword narrows every category.
   app.nodes.resetFiltersBtn.handlers.click();
   app.run("searchText = 'leadership'; render();");
-  assert.equal(app.run('getFilteredListings().length'), 13);
+  const leadershipCount = feed.filter(row => [row.title, row.description, row.organizer_name, row.location,
+    ...(row.categories || []), ...(row.tags || [])].join(' ').toLowerCase().includes('leadership')).length;
+  assert.equal(app.run('getFilteredListings().length'), leadershipCount);
   assert.match(app.nodes.activeFilters.textContent, /Search: “leadership”/);
   app.nodes.resetFiltersBtn.handlers.click();
   assert.equal(app.run('getFilteredListings().length'), feed.length);
@@ -420,7 +422,7 @@ async function run() {
   tagCounts.nodes.showDemos.checked = true;
   tagCounts.nodes.showDemos.handlers.change();
   assert.equal(tagCounts.run('LISTINGS.length'),21,'demo toggle still loads all demo resources without an All button');
-  return 'Passed: calendar exact ANY/ALL interests, saved preferences, two separate page lifecycles, Pacific/DST day spans, multi-day/all-day/unknown dates, conflicts, safe details and retry; tag-only search, visible active filters, all 27 categories, date windows/ranges, time-of-day filters, chronological ordering, Pacific date headings, original category badges, topic tags, category filtering and counts, all-day display, real feed loading, ongoing/past/undated filters, search, empty states, optional demos, safe rendering, bad dates, malformed JSON, HTTP errors, retry and file startup guidance.';
+  return 'Passed: calendar exact ANY/ALL interests, saved preferences, two separate page lifecycles, Pacific/DST day spans, multi-day/all-day/unknown dates, conflicts, safe details and retry; tag availability counts, typed/exact tag search, visible active filters, all feed categories, date windows/ranges, time-of-day filters, chronological ordering, Pacific date headings, category badges, all-day display, real feed loading, ongoing/past/undated filters, empty states, optional demos, safe rendering, bad dates, malformed JSON, HTTP errors, retry and file startup guidance.';
 }
 module.exports = run;
 if (require.main === module) run().then(console.log).catch(error => {console.error(error); process.exitCode = 1;});

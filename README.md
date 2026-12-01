@@ -2,6 +2,11 @@
 
 Repository: https://github.com/AI-Innovation-2026-Fall-Group-8/ai_innovation
 
+**My Calendar:** open `calendar.html` to choose interests and automatically see
+matching upcoming events in a month or agenda view. Events search stays on the
+original Events page. Both pages show available counts beside field/tag names.
+See [My Calendar](MY_CALENDAR.md) for matching rules, changed files and manual checks.
+
 For the new public calendar/newsletter tools and the command that imports their
 valid events into this website, see [Public feeds](tools/zot_event_crawl/PUBLIC_FEEDS.md).
 For the broader 40-source collection, larger dataset, analysis report and exact
