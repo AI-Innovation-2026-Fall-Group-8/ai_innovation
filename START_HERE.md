@@ -17,6 +17,9 @@ Open http://127.0.0.1:8765/. See `README.md` for website details.
 
 ## Updated crawler
 
+Use the [crawler and event feed runbook](CRAWLER_WORKFLOW.md) for commands,
+output paths, and the ZotLife feed update.
+
 Code and all crawler data: `tools/zot_event_crawl/`.
 Read `tools/zot_event_crawl/README.md` for discovery, event collection and publishing.
 Read `tools/zot_event_crawl/PUBLIC_FEEDS.md` for public calendar/newsletter
