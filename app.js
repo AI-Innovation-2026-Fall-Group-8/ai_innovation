@@ -46,16 +46,22 @@ showDemos.addEventListener('change', () => {
 eventCategoryFilter.addEventListener('change', render);
 eventPeriod.addEventListener('change', render);
 
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
+function uiNode(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
 }
 
-function safeContact(value) {
-  if (isEmail(value)) return `mailto:${value}`;
+function safeHttpContact(value) {
   try {
     const url = new URL(value);
     return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
   } catch { return ''; }
+}
+
+function safeContact(value) {
+  return isEmail(value) ? `mailto:${value}` : safeHttpContact(value);
 }
 
 function eventDate(value, dateOnly = false) {
@@ -79,12 +85,17 @@ function updateEventCategoryFilter() {
   const totals = new Map(), matching = new Map();
   UCI_EVENTS.forEach(item => item.sourceCategories.forEach(category => totals.set(category, (totals.get(category) || 0) + 1)));
   getFilteredListings(true).filter(item => item.isEvent).forEach(item => item.sourceCategories.forEach(category => matching.set(category, (matching.get(category) || 0) + 1)));
-  eventCategoryFilter.innerHTML = '<option value="">All event categories</option>' +
-    [...totals].sort(([a], [b]) => a.localeCompare(b)).map(([category, total]) => {
-      const count = matching.get(category) || 0;
-      const label = count === total ? String(total) : `${count} matching / ${total} total`;
-      return `<option value="${escapeHtml(category)}">${escapeHtml(category)} (${label})</option>`;
-    }).join('');
+  eventCategoryFilter.replaceChildren();
+  const all = uiNode('option', 'All event categories');
+  all.value = '';
+  eventCategoryFilter.append(all);
+  [...totals].sort(([a], [b]) => a.localeCompare(b)).forEach(([category, total]) => {
+    const count = matching.get(category) || 0;
+    const label = count === total ? String(total) : `${count} matching / ${total} total`;
+    const option = uiNode('option', `${category} (${label})`);
+    option.value = category;
+    eventCategoryFilter.append(option);
+  });
   eventCategoryFilter.value = totals.has(selected) ? selected : '';
 }
 
@@ -161,7 +172,13 @@ function dayHeading(item) {
 
 function updateTagSuggestions() {
   const tags = uniqueLabels(UCI_EVENTS.flatMap(item => item.tags)).sort((a, b) => a.localeCompare(b));
-  document.getElementById('tagSuggestions').innerHTML = tags.map(tag => `<option value="${escapeHtml(tag)}"></option>`).join('');
+  const suggestions = document.getElementById('tagSuggestions');
+  suggestions.replaceChildren();
+  tags.forEach(tag => {
+    const option = uiNode('option');
+    option.value = tag;
+    suggestions.append(option);
+  });
 }
 
 function isPastEvent(item) {
@@ -201,61 +218,67 @@ function getFilteredListings(ignoreEventCategory = false) {
 
 function renderCards(listings) {
   resultsInfo.textContent = `Showing ${listings.length} of ${LISTINGS.length} loaded listings`;
-
-  if (listings.length === 0) {
-    cardGrid.hidden = true;
-    emptyState.hidden = false;
-    cardGrid.innerHTML = '';
-    return;
-  }
-
-  cardGrid.hidden = false;
-  emptyState.hidden = true;
-
+  cardGrid.replaceChildren();
+  cardGrid.hidden = listings.length === 0;
+  emptyState.hidden = listings.length !== 0;
   const groups = new Map();
   listings.forEach(item => {
     const key = !item.isEvent ? 'demo' : item.start ? dayKey(item.start) : 'undated';
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(item);
   });
-
-  function cardHtml(item) {
-    const tagsHtml = (item.isEvent ? item.displayTags : item.categories).map((cat, i) => {
-      const cls = item.isEvent ? (item.sourceCategories.includes(cat) ? 'blue-bg' : 'yellow-bg') : (i % 2 === 0 ? 'blue-bg' : 'yellow-bg');
-      return `<span class="tag ${cls}">${escapeHtml(cat)}</span>`;
-    }).join('');
-
-    const dateLabel = item.isEvent && item.start
-      ? `${eventDate(item.start, item.allDay)}${item.end && (!item.allDay || eventDate(item.end, true) !== eventDate(item.start, true)) ? ' – ' + (item.allDay || dayKey(item.start) !== dayKey(item.end) ? eventDate(item.end, item.allDay) : new Intl.DateTimeFormat('en-US', {timeZone: PACIFIC, timeStyle: 'short'}).format(new Date(item.end))) : ''}${item.allDay ? ' (all day)' : ' PT'}`
-      : item.datetime;
-    const datetimeRow = dateLabel
-      ? `<div class="event-when"><strong>When</strong><span>${escapeHtml(dateLabel)}</span></div>`
-      : '';
-
-    const contactHref = safeContact(item.contact);
-    const contactLabel = item.isEvent ? (item.source === 'ZotSpot' ? 'View on ZotSpot ↗' : 'View official event ↗') : isEmail(item.contact) ? 'Email' : 'Visit Link';
-
-    return `
-      <div class="card">
-        <h3>${escapeHtml(item.title)}</h3>
-        ${datetimeRow}
-        <div class="tags">${tagsHtml}</div>
-        <p class="desc">${escapeHtml(item.description)}</p>
-        ${item.isEvent ? `<div class="meta-row"><strong>Organizer:</strong> ${escapeHtml(item.organizer)}</div><div class="meta-row">${!item.start ? 'Date to be confirmed' : isPastEvent(item) ? 'Past event' : 'Upcoming / ongoing'}${item.cost ? ' · ' + escapeHtml(item.cost) : ''}</div>` : '<div class="meta-row">Demo listing</div>'}
-        <div class="meta-row"><strong>Where:</strong> ${escapeHtml(item.location)}</div>
-        ${contactHref ? `<a class="contact-link" href="${escapeHtml(contactHref)}" target="_blank" rel="noopener noreferrer">${contactLabel}</a>` : '<p class="meta-row">Official link not provided</p>'}
-        <div class="via-source">via ${escapeHtml(item.source)}</div>
-      </div>
-    `;
-  }
-  cardGrid.innerHTML = [...groups].map(([key, items], index) => `
-    <section class="date-group" aria-labelledby="day-${index}">
-      <h2 class="date-heading" id="day-${index}">${escapeHtml(dayHeading(items[0]))}<span>${items.length} ${items.length === 1 ? 'listing' : 'listings'}</span></h2>
-      <div class="day-grid">${items.map(cardHtml).join('')}</div>
-    </section>`).join('');
+  [...groups.values()].forEach((items, index) => {
+    const group = uiNode('section', null, 'date-group');
+    group.setAttribute('aria-labelledby', `day-${index}`);
+    const heading = uiNode('h2', dayHeading(items[0]), 'date-heading');
+    heading.id = `day-${index}`;
+    heading.append(uiNode('span', `${items.length} ${items.length === 1 ? 'listing' : 'listings'}`));
+    const grid = uiNode('div', null, 'day-grid');
+    group.append(heading, grid);
+    items.forEach(item => {
+      const card = uiNode('div', null, 'card');
+      card.append(uiNode('h3', item.title));
+      const dateLabel = item.isEvent && item.start
+        ? `${eventDate(item.start, item.allDay)}${item.end && (!item.allDay || eventDate(item.end, true) !== eventDate(item.start, true)) ? ' – ' + (item.allDay || dayKey(item.start) !== dayKey(item.end) ? eventDate(item.end, item.allDay) : new Intl.DateTimeFormat('en-US', {timeZone: PACIFIC, timeStyle: 'short'}).format(new Date(item.end))) : ''}${item.allDay ? ' (all day)' : ' PT'}`
+        : item.datetime;
+      if (dateLabel) {
+        const when = uiNode('div', null, 'event-when');
+        when.append(uiNode('strong', 'When'), uiNode('span', dateLabel));
+        card.append(when);
+      }
+      const tags = uiNode('div', null, 'tags');
+      (item.isEvent ? item.displayTags : item.categories).forEach((label, i) => {
+        const color = item.isEvent ? item.sourceCategories.includes(label) ? 'blue-bg' : 'yellow-bg' : i % 2 === 0 ? 'blue-bg' : 'yellow-bg';
+        tags.append(uiNode('span', label, 'tag ' + color));
+      });
+      card.append(tags, uiNode('p', item.description, 'desc'));
+      const meta = (label, value) => {
+        const row = uiNode('div', null, 'meta-row');
+        row.append(uiNode('strong', label), ' ' + value);
+        return row;
+      };
+      if (item.isEvent) {
+        card.append(meta('Organizer:', item.organizer), uiNode('div',
+          (!item.start ? 'Date to be confirmed' : isPastEvent(item) ? 'Past event' : 'Upcoming / ongoing') + (item.cost ? ' · ' + item.cost : ''), 'meta-row'));
+      } else card.append(uiNode('div', 'Demo listing', 'meta-row'));
+      card.append(meta('Where:', item.location));
+      const href = safeContact(item.contact);
+      if (href) {
+        const link = uiNode('a', item.isEvent ? item.source === 'ZotSpot' ? 'View on ZotSpot ↗' : 'View official event ↗' : isEmail(item.contact) ? 'Email' : 'Visit Link', 'contact-link');
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        card.append(link);
+      } else card.append(uiNode('p', 'Official link not provided', 'meta-row'));
+      card.append(uiNode('div', 'via ' + item.source, 'via-source'));
+      grid.append(card);
+    });
+    cardGrid.append(group);
+  });
 }
 
 function render() {
+  MyCalendar.update(UCI_EVENTS, feedState, document.getElementById('feedErrorMessage').textContent);
   if (feedState !== 'ready') {
     cardGrid.hidden = true;
     emptyState.hidden = true;
@@ -362,7 +385,7 @@ function normalizeFeed(rows) {
       categories: ['Events', ...sourceCategories], sourceCategories,
       displayTags: displayTags.length ? displayTags : ['Event'], tags: displayTags, allDay: row.all_day === true,
       location: row.location || 'Location not provided', organizer: row.organizer_name || 'Organizer not provided',
-      contact: safeContact(row.rsvp_url || '') || safeContact(row.source_url || ''),
+      contact: safeHttpContact(row.rsvp_url || '') || safeHttpContact(row.source_url || ''),
       source: new Map([['zotspot', 'ZotSpot'], ['club_calendar', 'Public calendar'], ['club_newsletter', 'Club newsletter'], ['club_website', 'Club website']]).get(source) || source, cost: row.cost || '',
       lastUpdated: typeof row.last_updated === 'string' ? row.last_updated : '', isEvent: true
     };
@@ -405,4 +428,5 @@ async function loadEvents() {
 
 document.getElementById('retryFeed').addEventListener('click', loadEvents);
 updateFilterButtonStates();
+MyCalendar.init(loadEvents);
 loadEvents();

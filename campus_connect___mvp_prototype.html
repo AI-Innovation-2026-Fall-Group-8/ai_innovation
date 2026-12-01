@@ -218,6 +218,7 @@
   <a href="campus_connect___mvp_prototype.html" class="brand">ZotLife</a>
   <nav class="header-nav" aria-label="Main navigation">
     <a href="campus_connect___mvp_prototype.html">Events</a>
+    <a href="#myCalendar">My Calendar</a>
     <a href="resources.html">Resources</a>
     <a href="https://campusgroups.uci.edu/events"
       target="_blank"
@@ -236,6 +237,61 @@
 </header>
 
 <main>
+  <section id="myCalendar" aria-labelledby="calendarHeading">
+    <div class="calendar-intro">
+      <div><h2 id="calendarHeading" tabindex="-1">My Calendar</h2>
+        <p>Choose your interests. Matching upcoming and ongoing events fill your calendar automatically.</p></div>
+      <a href="#controls">Browse all listings ↓</a>
+    </div>
+    <p class="calendar-help">Saved on this browser · Pacific Time · Independent of the listings filters below · Demo listings are excluded.</p>
+    <p id="calendarState" role="status">Loading UCI events…</p>
+    <div id="calendarError" role="alert" hidden>
+      <p id="calendarErrorMessage"></p>
+      <button id="calendarRetry" class="filter-btn" type="button">Try again</button>
+    </div>
+    <div id="calendarControls" hidden>
+      <fieldset class="calendar-interests">
+        <legend>Interest fields</legend>
+        <label class="calendar-search-label" for="calendarFieldSearch">Find an interest
+          <input id="calendarFieldSearch" type="search" placeholder="Search categories and tags…" autocomplete="off">
+        </label>
+        <div id="calendarFields" class="calendar-fields"></div>
+        <p id="calendarFieldsEmpty" hidden></p>
+        <div class="calendar-interest-actions">
+          <button id="calendarClear" class="filter-btn" type="button">Clear all</button>
+          <label><input id="calendarMatchAll" type="checkbox"> Match all selected fields</label>
+        </div>
+      </fieldset>
+      <p id="calendarPreferenceNote" class="calendar-help" role="status"></p>
+      <div class="calendar-toolbar">
+        <div class="calendar-navigation" role="group" aria-label="Choose a month">
+          <button id="calendarPrevious" type="button" class="filter-btn" aria-label="Previous month">←</button>
+          <h3 id="calendarMonthLabel" aria-live="polite"></h3>
+          <button id="calendarNext" type="button" class="filter-btn" aria-label="Next month">→</button>
+          <button id="calendarToday" type="button" class="filter-btn">This month</button>
+          <button id="calendarNextMatch" type="button" class="filter-btn">Next match</button>
+        </div>
+        <div role="group" aria-label="Calendar view" class="calendar-view-buttons">
+          <button id="calendarMonthButton" type="button" class="filter-btn" aria-pressed="true">Month</button>
+          <button id="calendarAgendaButton" type="button" class="filter-btn" aria-pressed="false">Agenda</button>
+        </div>
+      </div>
+      <p id="calendarSummary" role="status"></p>
+      <p id="calendarEmpty" class="calendar-empty">No events match your interests yet.</p>
+      <div id="calendarMonth" role="region" aria-label="Month calendar, scroll horizontally on small screens" tabindex="0">
+        <div class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div id="calendarDays" class="calendar-grid"></div>
+      </div>
+      <div id="calendarAgenda" aria-label="Agenda for the selected month" hidden></div>
+      <section id="calendarUnknown" aria-labelledby="calendarUnknownHeading" hidden>
+        <h3 id="calendarUnknownHeading">Dates unconfirmed</h3>
+        <p>These events match your interests but need a confirmed date before they can appear on the calendar.</p>
+        <ul id="calendarUnknownList"></ul>
+      </section>
+    </div>
+  </section>
+  <dialog id="calendarDialog" aria-labelledby="calendarDetailTitle"></dialog>
+
   <section id="controls">
     <input type="search" aria-label="Search listings" id="searchInput" placeholder="Search events, jobs, resources...">
     <div id="categoryFilters" aria-label="Event feed and demo resource groups">
@@ -316,6 +372,7 @@
   ZotLife — UCI events from ZotSpot · Other resource listings are demo examples
 </footer> -->
 
+<script src="./calendar.js" defer></script>
 <script src="./app.js" defer></script>
 
 
