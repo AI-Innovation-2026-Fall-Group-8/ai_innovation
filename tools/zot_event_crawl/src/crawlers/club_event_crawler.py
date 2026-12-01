@@ -28,8 +28,9 @@ def event_nodes(value):
             yield from event_nodes(child)
     elif isinstance(value,dict):
         types=value.get('@type',[])
-        types=[types] if isinstance(types,str) else types
-        if any(isinstance(t,str) and t.rsplit('/',1)[-1].endswith('Event') for t in types):
+        types=[types] if isinstance(types,str) else types if isinstance(types,list) else []
+        non_occurrences = {'BroadcastEvent', 'PublicationEvent', 'OnDemandEvent'}
+        if any(isinstance(t,str) and t.endswith('Event') and t.rsplit('/',1)[-1] not in non_occurrences for t in types):
             yield value
         for child in value.values():
             if isinstance(child,(dict,list)):
@@ -64,7 +65,8 @@ def structured_events(html, page_url, club):
             if not title or not original.get('startDate'):
                 candidates.append({**item,'status':'needs_review','reason':'missing_name_or_event_start'})
                 continue
-            if 'cancelled' in str(original.get('eventStatus','')).lower():
+            status = str(original.get('eventStatus','')).lower()
+            if any(value in status for value in ('cancelled', 'canceled', 'postponed')):
                 candidates.append({**item,'status':'cancelled'})
                 continue
             zone='America/Los_Angeles'

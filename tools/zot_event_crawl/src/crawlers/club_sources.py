@@ -185,6 +185,7 @@ class PublicClient:
     def __init__(self, delay=2.0, timeout=20, max_bytes=30_000_000):
         self.delay, self.timeout, self.max_bytes = max(0, delay), timeout, max_bytes
         self.opener, self.robots, self.last = build_opener(NoRedirect()), {}, {}
+        self.crawl_delays = {}
 
     def _validate(self, url):
         parts = urlsplit(url)
@@ -196,8 +197,9 @@ class PublicClient:
 
     def _request(self, url):
         self._validate(url)
-        host = urlsplit(url).netloc
-        wait = self.delay - (time.monotonic() - self.last.get(host, 0))
+        host = urlsplit(url).hostname
+        delay = max(self.delay, self.crawl_delays.get(host, 0))
+        wait = delay - (time.monotonic() - self.last.get(host, 0))
         if wait > 0:
             time.sleep(wait)
         self.last[host] = time.monotonic()
@@ -222,7 +224,7 @@ class PublicClient:
                         self.robots[origin] = parser
                         crawl_delay = parser.crawl_delay(USER_AGENT) or parser.crawl_delay('*')
                         if crawl_delay:
-                            self.delay = max(self.delay, crawl_delay)
+                            self.crawl_delays[parts.hostname] = max(crawl_delay, self.crawl_delays.get(parts.hostname, 0))
                         break
                     except HTTPError as error:
                         if error.code in (301,302,303,307,308):
@@ -256,6 +258,9 @@ class PublicClient:
                         if not target:
                             raise ValueError('invalid_redirect')
                         url = target
+                        if any(part in urlsplit(url).path.lower() for part in ('accounts/login', '/auth/login', '/checkpoint/')):
+                            result.update(url=url, status='login_required')
+                            return result
                         continue
                     result.update(url=url,status='rate_limited' if error.code == 429 else 'http_error', http_status=error.code)
                     return result

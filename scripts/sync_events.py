@@ -187,6 +187,8 @@ def export(source):
         if not isinstance(row, dict) or not row.get('id') or not row.get('title'):
             raise ValueError('Every event needs an id and title')
         event = {key: row.get(key) for key in FIELDS}
+        if row.get('organizer_id'):
+            event['organizer_id'] = str(row['organizer_id'])
         raw = raw_fields(row)
         zotspot = any(raw.get(key) for key in ('eventDates', 'p4'))
         event['source'] = clean(row.get('source') or ('zotspot' if zotspot else 'unknown'))

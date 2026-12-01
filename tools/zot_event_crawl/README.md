@@ -12,6 +12,41 @@ third-party dependencies.
 for the reusable `--collect-public-feeds` tool, optional calendar dependencies,
 exact saved paths, sample results and the website import command.
 
+## Collect upcoming events from the full ZotSpot directory
+
+From the repository root, use the directory export as input:
+
+```sh
+python3 -B tools/zot_event_crawl/src/crawlers/club_crawler.py \
+  --directory-url 'https://zotspot.uci.edu/club_signup?view=all&group_type=9999' \
+  --max-clubs 0 --output zotspot_directory_sources.json
+python3 -m pip install -r tools/zot_event_crawl/requirements-public-feeds.txt
+python3 -B tools/zot_event_crawl/src/crawlers/club_crawler.py \
+  --collect-organization-sites --sources zotspot_directory_sources.json
+```
+
+The crawler starts from each published `website` link and records the outcome
+for every listing. It reads ZotSpot group event cards and event tabs with
+upcoming listings, JSON-LD, event microdata, public ICS feeds, and the dated
+event fields on UCI Humanities and Alumni pages. Publication timestamps and
+partial dates stay out of the event feed. The default window is 180 days and
+includes ongoing events. Requests to the same host are serialized.
+
+The compatible event array is saved in `data/output/organization_sites/organization_events.json`
+under the crawler folder, alongside `organization_crawl_report.json`. The page
+cache supports retrying an interrupted crawl. Pass a fresh `--cache-dir` when
+refreshing the data, and use `--pages-per-site` to control follow-up coverage.
+
+Merge the completed collection with an original ZotSpot snapshot to update the
+site feed:
+
+```sh
+python3 -B scripts/update_public_events.py \
+  --base /path/to/original-zotspot-snapshot.json \
+  --collected tools/zot_event_crawl/data/output/organization_sites/organization_events.json \
+  --report tools/zot_event_crawl/data/output/organization_sites/website_import_report.json
+```
+
 ## 1. Discover websites and contact links
 
 Run from the top-level `ai_innovation` folder:

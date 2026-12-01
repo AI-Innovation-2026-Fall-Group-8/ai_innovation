@@ -323,6 +323,10 @@ def main():
     if '--legacy-api' in sys.argv:
         sys.argv.remove('--legacy-api')
         legacy_main()
+    elif '--collect-organization-sites' in sys.argv:
+        sys.argv.remove('--collect-organization-sites')
+        from organization_event_crawler import main as organization_main
+        organization_main()
     elif '--collect-public-feeds' in sys.argv:
         sys.argv.remove('--collect-public-feeds')
         from public_feed_crawler import main as public_main
