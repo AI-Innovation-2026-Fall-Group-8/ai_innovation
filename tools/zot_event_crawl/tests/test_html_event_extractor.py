@@ -125,7 +125,7 @@ class CorpusTests(unittest.TestCase):
         headers['Content-Type']='text/html; charset=utf-8'
         response=MagicMock()
         response.headers=headers
-        response.read.return_value=b'<p>Text</p>'
+        response.read1.side_effect=[b'<p>Text</p>', b'', b'<p>Text</p>', b'']
         client.opener=MagicMock()
         client.opener.open.return_value.__enter__.return_value=response
         client.last={'slow.example':100,'normal.example':100}

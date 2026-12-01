@@ -32,21 +32,28 @@ python3 -B tools/zot_event_crawl/src/crawlers/club_crawler.py \
 The crawler starts from each published `website` link and records the outcome
 for every listing. It reads ZotSpot group event cards and event tabs with
 upcoming listings, JSON-LD, event microdata, public ICS feeds, and the dated
-event fields on UCI Humanities and Alumni pages. Publication timestamps and
+event fields on UCI Humanities and Alumni pages. The broader crawl's visible
+HTML parser supplies a fallback for individual event pages. Publication timestamps and
 partial dates stay out of the event feed. The default window is 180 days and
 includes ongoing events. Requests to the same host are serialized.
 
 The compatible event array is saved in `data/output/organization_sites/organization_events.json`
 under the crawler folder, alongside `organization_crawl_report.json`. The page
 cache supports retrying an interrupted crawl. Pass a fresh `--cache-dir` when
-refreshing the data, and use `--pages-per-site` to control follow-up coverage.
+refreshing the data. Use `--replay` to re-extract saved pages without network
+requests and `--pages-per-site` to control follow-up coverage.
 
-Merge the completed collection with an original ZotSpot snapshot to update the
-site feed:
+The November 30, 2026 run accounted for all 1,010 directory entries. It reached
+537 homepages and found 56 upcoming or ongoing events across 17 directory
+sources after deduplication within the crawl. Nineteen matched the existing
+site feed, leaving 37 new listings.
+
+Merge the completed collection with the original ZotSpot snapshot and any
+separately reviewed feeds to update the site:
 
 ```sh
 python3 -B scripts/update_public_events.py \
-  --base /path/to/original-zotspot-snapshot.json \
+  --base /path/to/original-zotspot-snapshot.json /path/to/reviewed-public-events.json \
   --collected tools/zot_event_crawl/data/output/organization_sites/organization_events.json \
   --report tools/zot_event_crawl/data/output/organization_sites/website_import_report.json
 ```

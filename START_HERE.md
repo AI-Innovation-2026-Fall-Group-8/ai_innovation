@@ -24,7 +24,8 @@ collection, saved issue text, review candidates and website import commands.
 Read `tools/zot_event_crawl/EXPANDED_CRAWL.md` for the newer 40-source run,
 3.57 MB combined dataset and analysis tools. Open its saved `analysis.html`
 from `tools/zot_event_crawl/data/output/expanded_public/` to inspect results.
-The website feed now contains 300 events (295 original plus five additions).
+The website feed includes the original ZotSpot listings, the five public-source
+events, and upcoming events from the organization-site crawl.
 
 Main result files:
 

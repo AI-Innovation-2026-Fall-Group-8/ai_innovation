@@ -205,7 +205,15 @@ class PublicClient:
         self.last[host] = time.monotonic()
         req = Request(url, headers={'User-Agent':USER_AGENT,'Accept':'text/html,application/ld+json,application/json,text/calendar;q=0.8,*/*;q=0.5'})
         with self.opener.open(req, timeout=self.timeout) as response:
-            data = response.read(self.max_bytes + 1)
+            data = bytearray()
+            deadline = time.monotonic() + self.timeout
+            while len(data) <= self.max_bytes:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError('response_read_timeout')
+                chunk = response.read1(min(65_536, self.max_bytes + 1 - len(data)))
+                if not chunk:
+                    break
+                data.extend(chunk)
             if len(data) > self.max_bytes:
                 raise ValueError('response_too_large')
             return data.decode(response.headers.get_content_charset() or 'utf-8', errors='replace'), response.headers.get_content_type()

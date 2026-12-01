@@ -24,8 +24,9 @@ def social_platform(url):
 
 
 class CrawlClient(PublicClient):
-    def __init__(self, cache, delay=1.0, timeout=10, max_bytes=5_000_000):
+    def __init__(self, cache, delay=1.0, timeout=10, max_bytes=5_000_000, replay=False):
         super().__init__(delay=delay, timeout=timeout, max_bytes=max_bytes)
+        self.replay = replay
         self.cache = Path(cache)
         self.cache.mkdir(parents=True, exist_ok=True)
         self.request_locks = defaultdict(Lock)
@@ -55,6 +56,9 @@ class CrawlClient(PublicClient):
         with self.cache_locks[key]:
             if path.exists():
                 return json.loads(path.read_text(encoding='utf-8'))
+            if self.replay:
+                return {'requested_url': url, 'url': url, 'status': 'cache_miss', 'fetched_at': now(),
+                        'text': '', 'content_type': ''}
             if social_platform(url):
                 result = {'requested_url': url, 'url': url, 'status': 'social_profile', 'fetched_at': now(),
                           'text': '', 'content_type': ''}

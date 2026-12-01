@@ -124,6 +124,7 @@ def main():
     parser.add_argument('--sources', type=Path, required=True, help='Directory-only club_crawler.py JSON export')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'data/output/organization_sites')
     parser.add_argument('--cache-dir', type=Path, help='Use a new cache directory for a fresh crawl')
+    parser.add_argument('--replay', action='store_true', help='Extract from saved responses without network requests')
     parser.add_argument('--alternate-sites', type=Path, default=ROOT / 'config/public_feed_sources.json',
                         help='Reviewed website fallbacks, matched by directory organization ID')
     parser.add_argument('--pages-per-site', type=int, default=6)
@@ -155,7 +156,7 @@ def main():
         parser.error(str(error))
     low = datetime.now(PACIFIC)
     cache = options.cache_dir or options.output_dir / 'page_cache'
-    run(CrawlClient(cache, delay=options.delay, timeout=options.timeout), clubs, options.output_dir,
+    run(CrawlClient(cache, delay=options.delay, timeout=options.timeout, replay=options.replay), clubs, options.output_dir,
         low, low + timedelta(days=options.days), options.pages_per_site, options.workers)
 
 
